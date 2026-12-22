@@ -53,11 +53,7 @@
     left: 0;
     right: 0;
     z-index: 6;
-    padding: calc(
-      var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))
-      + var(--tg-content-safe-area-inset-top, 0px)
-      + 12px
-    ) 12px 0 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 104px) 12px 0 12px;
     pointer-events: none;
     display: flex;
     justify-content: center;
@@ -72,20 +68,19 @@
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 8px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
-    padding: 9px 10px 10px;
+    padding: 8px 10px 9px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     pointer-events: auto;
   }
 
   .top-row {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
     gap: 8px;
     min-height: 30px;
-    min-width: 0;
   }
 
   .streak-badge {
@@ -103,9 +98,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 100%;
-    min-width: 0;
-    flex: 0 1 auto;
+    max-width: 45%;
   }
   .streak-badge .fire { font-size: 13px; flex-shrink: 0; }
   .streak-badge .num { font-variant-numeric: tabular-nums; }
@@ -114,39 +107,31 @@
   }
 
   .tabs {
-    display: flex;
-    width: 100%;
-    gap: 3px;
+    display: inline-flex;
+    gap: 2px;
     background: rgba(255,255,255,.06);
     border: 1px solid rgba(255,255,255,.10);
     border-radius: 999px;
     padding: 3px;
-    min-width: 0;
+    max-width: 56%;
   }
   .tab {
-    flex: 1 1 0;
-    min-width: 0;
-    text-align: center;
     background: transparent;
     border: none;
     color: rgba(245,245,247,.65);
     font: inherit;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 500;
-    padding: 7px 6px;
+    padding: 5px 8px;
     border-radius: 999px;
     cursor: pointer;
     touch-action: manipulation;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+    transition: background .2s ease, color .2s ease;
   }
-  .tab:active { background: rgba(255,255,255,.10); }
   .tab.active {
     background: rgba(255,210,74,.16);
     color: #ffd24a;
-    box-shadow: inset 0 0 0 1px rgba(255,210,74,.35);
   }
 
   .progress-row {
@@ -406,7 +391,7 @@
   #confetti { position: fixed; inset: 0; z-index: 6; pointer-events: none; touch-action: none; }
 
   @media (max-height: 600px) {
-    .top-ui { padding-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 8px); }
+    .top-ui { padding-top: calc(env(safe-area-inset-top, 0px) + 86px); }
     .moon { margin-top: 18px; }
     .again { margin-top: 24px; }
     .countdown { bottom: 10px; padding: 8px 14px; font-size: 11px; gap: 6px; }
@@ -421,10 +406,10 @@
   }
 
   @media (max-width: 380px) {
-    .top-shell { padding: 8px 8px 9px; border-radius: 18px; }
+    .top-shell { padding: 7px 8px 8px; border-radius: 18px; }
     .streak-badge { font-size: 11px; padding: 4px 8px; }
     .streak-badge .restores { display: none; }
-    .tab { font-size: 10px; padding: 6px 5px; }
+    .tab { font-size: 9px; padding: 4px 7px; }
     .progress-text { font-size: 8px; }
   }
 </style>
@@ -447,12 +432,12 @@
         <span>дн.</span>
         <span class="restores" id="restoresLeft"></span>
       </div>
-    </div>
 
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-tab="main">Главная</button>
-      <button class="tab" data-tab="ach">Достижения</button>
-      <button class="tab" data-tab="cal">Календарь</button>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="main">Главная</button>
+        <button class="tab" data-tab="ach">Достижения</button>
+        <button class="tab" data-tab="cal">Календарь</button>
+      </div>
     </div>
 
     <div class="progress-row">
