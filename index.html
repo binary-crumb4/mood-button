@@ -21,8 +21,8 @@
     overscroll-behavior: none;
   }
 
-  /* безопасный отступ сверху — заполняется из JS */
-  :root { --tg-top: 70px; }
+  /* Жёсткий безопасный отступ сверху для iOS/Android Telegram Mini App */
+  :root { --tg-top: 110px; }
 
   .bg {
     position: fixed;
@@ -117,7 +117,7 @@
 
   .stage {
     position: relative; z-index: 4; height: 100%;
-    display: grid; place-items: center; padding: 72px 24px 32px;
+    display: grid; place-items: center; padding: 160px 24px 32px;
   }
 
   .card { max-width: 460px; width: 100%; text-align: center; position: relative; padding: 8px 4px; }
@@ -165,9 +165,10 @@
   }
   .countdown .label { opacity: .7; }
 
+  /* Верхняя строка: серия слева, вкладки справа */
   .streak-badge {
     position: fixed;
-    top: calc(var(--tg-top) + 6px);
+    top: var(--tg-top);
     left: 12px;
     z-index: 4;
     display: inline-flex; align-items: center; gap: 6px;
@@ -175,7 +176,7 @@
     background: rgba(255,210,74,.10); border: 1px solid rgba(255,210,74,.25);
     backdrop-filter: blur(8px); font-size: 12px; letter-spacing: .04em;
     color: #ffd24a; pointer-events: none;
-    max-width: 42vw;
+    max-width: 45vw;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .streak-badge .fire { font-size: 14px; flex-shrink: 0; }
@@ -184,7 +185,7 @@
 
   .progress-wrap {
     position: fixed;
-    top: calc(var(--tg-top) + 40px);
+    top: calc(var(--tg-top) + 38px);
     left: 12px;
     z-index: 4;
     width: 140px;
@@ -209,17 +210,19 @@
 
   .tabs {
     position: fixed;
-    top: calc(var(--tg-top) + 6px);
+    top: var(--tg-top);
     right: 12px;
     z-index: 5;
-    display: inline-flex; gap: 4px;
+    display: inline-flex; gap: 3px;
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
     backdrop-filter: blur(8px); border-radius: 999px; padding: 3px;
+    max-width: 48vw;
   }
   .tab {
     background: transparent; border: none; color: rgba(245,245,247,.7);
-    font: inherit; font-size: 11px; padding: 5px 10px; border-radius: 999px;
+    font: inherit; font-size: 10px; padding: 5px 8px; border-radius: 999px;
     cursor: pointer; touch-action: manipulation;
+    white-space: nowrap;
   }
   .tab.active { background: rgba(255,255,255,.14); color: #f5f5f7; }
 
@@ -334,6 +337,7 @@
   #confetti { position: fixed; inset: 0; z-index: 6; pointer-events: none; touch-action: none; }
 
   @media (max-height: 600px) {
+    :root { --tg-top: 96px; }
     .moon { margin-top: 18px; }
     .again { margin-top: 24px; }
     .countdown { bottom: 10px; padding: 8px 14px; font-size: 11px; gap: 6px; }
@@ -590,32 +594,11 @@ waitForTelegram(() => {
     throw new Error('No NFC start_param');
   }
 
-  // Безопасный отступ сверху: учитываем шапку Telegram + safe area
-  function updateTopInset() {
-    const inset = (tg.safeAreaInset && tg.safeAreaInset.top) || 0;
-    const contentInset = (tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0;
-    const envTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sab-top') || '0', 10);
-    const top = Math.max(inset + contentInset, envTop, 56);
-    document.documentElement.style.setProperty('--tg-top', top + 'px');
-  }
-
-  // Пытаемся подстроиться под safe area Safari/iOS
-  document.documentElement.style.setProperty('--sab-top', 'env(safe-area-inset-top)');
-
   if (tg.expand) tg.expand();
   if (tg.setHeaderColor) tg.setHeaderColor('#0a0a14');
   if (tg.setBackgroundColor) tg.setBackgroundColor('#0a0a14');
   if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
 
-  updateTopInset();
-  if (tg.onEvent) {
-    tg.onEvent('viewportChanged', updateTopInset);
-    tg.onEvent('safeAreaChanged', updateTopInset);
-    tg.onEvent('contentSafeAreaChanged', updateTopInset);
-  }
-  window.addEventListener('resize', updateTopInset);
-
-  // Кнопка «Назад»
   if (tg.BackButton) {
     tg.BackButton.onClick(() => {
       const openModal = document.querySelector('.modal.open');
@@ -628,29 +611,16 @@ waitForTelegram(() => {
     });
   }
 
-  // ============================================================
-  // ХРАНИЛИЩЕ
-  // ============================================================
+  // Хранилище
   const STORE_KEY = 'mood_button_v8';
   const OLD_KEY = 'mood_button_v7';
 
   function defaultStore() {
     return {
-      streak: 0,
-      bestStreak: 0,
-      totalOpens: 0,
-      lastOpenDate: null,
-      openedDates: [],
-      favorites: {},
-      restoresUsed: {},
-      achievements: [],
-      dayPool: null,
-      dayPoolKey: null,
-      dayPoolDate: null,
-      dayPoolSlot: null,
-      dayPoolIndex: 0,
-      lastPick: null,
-      rewardsShown: []
+      streak: 0, bestStreak: 0, totalOpens: 0, lastOpenDate: null,
+      openedDates: [], favorites: {}, restoresUsed: {}, achievements: [],
+      dayPool: null, dayPoolKey: null, dayPoolDate: null, dayPoolSlot: null,
+      dayPoolIndex: 0, lastPick: null, rewardsShown: []
     };
   }
 
@@ -711,6 +681,7 @@ waitForTelegram(() => {
   function withSig(t) { return t + SIGNATURE; }
   function withSchool(t) { return t + SCHOOL_SIG; }
 
+  // 4 слота фраз
   const morning = [
     "Доброе утро, лепёшка! Сделай пару глотков воды и не спеши сразу врываться в дела.",
     "Сегодня отличный день, чтобы просто быть собой. У тебя всё получится.",
