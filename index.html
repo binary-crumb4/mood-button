@@ -36,7 +36,8 @@
     will-change: transform;
   }
 
-  #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; touch-action: none; }
+  /* Канвасы — НАД ёлкой (z-index: 1), ёлка — z-index: 0 */
+  #stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; touch-action: none; }
   #snow  { position: fixed; inset: 0; z-index: 1; pointer-events: none; touch-action: none; }
   #comets{ position: fixed; inset: 0; z-index: 1; pointer-events: none; touch-action: none; }
 
@@ -162,7 +163,7 @@
     transition: width .6s cubic-bezier(.2,.8,.2,1);
   }
 
-  /* ===== ЁЛКА (СТРОГО ФОН) ===== */
+  /* ===== ЁЛКА (СТРОГО ФОН, ПОД КАНВАСАМИ) ===== */
   .tree-shadow {
     position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
     width: min(220px, 50vw); height: 16px;
