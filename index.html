@@ -13,6 +13,7 @@
   html, body {
     margin: 0;
     height: 100%;
+    height: 100dvh;
     overflow: hidden;
     background: #0a0a14;
     color: #f5f5f7;
@@ -53,7 +54,7 @@
     left: 0;
     right: 0;
     z-index: 6;
-    padding: calc(env(safe-area-inset-top, 0px) + 78px) 12px 0 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 62px) 12px 0 12px;
     pointer-events: none;
     display: flex;
     justify-content: center;
@@ -65,8 +66,8 @@
     background: rgba(16, 16, 30, .64);
     border: 1px solid rgba(255,255,255,.12);
     border-radius: 20px;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 8px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
     padding: 9px 11px 10px;
     display: flex;
@@ -238,7 +239,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 150px 20px 180px;
+    padding: 140px 20px 180px;
   }
 
   .card { max-width: 460px; width: 100%; text-align: center; position: relative; }
@@ -252,14 +253,17 @@
 
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* ===== ПАРА «ЛУНА — КНОПКА» ПО БОКАМ ===== */
+  /* ===== ПАРА «ЛУНА — КНОПКА» ===== */
   .actions-row {
-    margin-top: 22px;
+    margin-top: 20px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: center;
+    gap: 18px;
     width: 100%;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
     padding: 0 4px;
   }
 
@@ -278,7 +282,9 @@
     font: inherit; font-size: 14px; font-weight: 500;
     padding: 11px 22px; border-radius: 999px; cursor: pointer;
     transition: transform .15s ease, background .2s ease, opacity .2s ease, box-shadow .2s ease;
-    backdrop-filter: blur(6px); position: relative; z-index: 5;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    position: relative; z-index: 5;
     touch-action: manipulation;
     box-shadow: 0 4px 14px rgba(0,0,0,.25);
     white-space: nowrap;
@@ -294,7 +300,9 @@
     z-index: 3; display: inline-flex; align-items: center; gap: 7px;
     padding: 9px 16px; border-radius: 999px;
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
-    backdrop-filter: blur(8px); font-size: 12px; letter-spacing: .06em;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-size: 12px; letter-spacing: .06em;
     text-transform: uppercase; color: rgba(245,245,247,.85);
     pointer-events: none; white-space: nowrap;
   }
@@ -309,7 +317,9 @@
     position: fixed; bottom: 72px; right: 14px;
     z-index: 5; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
     color: #f5f5f7; width: 42px; height: 42px; border-radius: 50%;
-    cursor: pointer; font-size: 18px; backdrop-filter: blur(8px);
+    cursor: pointer; font-size: 18px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     touch-action: manipulation; transition: transform .15s ease, background .2s ease, border-color .2s ease;
     box-shadow: 0 4px 14px rgba(0,0,0,.3);
     display: grid; place-items: center;
@@ -322,7 +332,9 @@
   .modal {
     position: fixed; inset: 0; z-index: 10;
     display: grid; place-items: center;
-    background: rgba(10,10,20,.75); backdrop-filter: blur(10px);
+    background: rgba(10,10,20,.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     padding: 20px; opacity: 0; pointer-events: none; transition: opacity .25s ease;
   }
   .modal.open { opacity: 1; pointer-events: auto; }
@@ -410,7 +422,7 @@
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .cal-dow { font-size: 10px; opacity: .5; text-align: center; padding: 4px 0; }
   .cal-day {
-    aspect-ratio: 1; border-radius: 10px; background: rgba(255,255,255,.04);
+    aspect-ratio: 1; min-height: 34px; border-radius: 10px; background: rgba(255,255,255,.04);
     border: 1px solid transparent; display: grid; place-items: center;
     font-size: 12px; cursor: pointer; position: relative; touch-action: manipulation;
   }
@@ -426,9 +438,9 @@
 
   /* ===== АДАПТИВ ===== */
   @media (max-height: 640px) {
-    .top-ui { padding-top: calc(env(safe-area-inset-top, 0px) + 68px); }
-    .stage { padding: 132px 20px 160px; }
-    .actions-row { margin-top: 16px; }
+    .top-ui { padding-top: calc(env(safe-area-inset-top, 0px) + 54px); }
+    .stage { padding: 124px 20px 160px; }
+    .actions-row { margin-top: 14px; gap: 14px; }
     .countdown { bottom: 10px; padding: 8px 14px; font-size: 11px; gap: 6px; }
     .countdown .num { font-size: 13px; }
     .fav-btn { bottom: 62px; }
@@ -439,6 +451,7 @@
     .countdown { gap: 5px; padding: 8px 12px; font-size: 10px; }
     .countdown .num { font-size: 12px; min-width: 1.4em; }
     .ach-grid { grid-template-columns: 1fr; }
+    .actions-row { max-width: 290px; gap: 14px; }
   }
 
   @media (max-width: 380px) {
@@ -447,7 +460,7 @@
     .streak-badge .restores { display: none; }
     .tab { font-size: 9.5px; padding: 5px 2px; }
     .progress-text { font-size: 8px; }
-    .actions-row { gap: 8px; }
+    .actions-row { max-width: 270px; gap: 12px; }
     .again { font-size: 13px; padding: 10px 18px; }
     .moon { font-size: 10px; }
   }
@@ -1577,23 +1590,58 @@ waitForTelegram(() => {
 
   document.getElementById('favBtn').addEventListener('click', toggleFav);
 
+  /* ===== ОПТИМИЗИРОВАННАЯ ГРАФИКА: ОДИН RAF-ЦИКЛ ===== */
+  const DPR = window.devicePixelRatio || 1;
+
   const starsCanvas = document.getElementById('stars');
   const sctx = starsCanvas.getContext('2d');
-  let stars = [], nebulas = [], starPointer = { nx: 0, ny: 0 };
+  const snowCanvas = document.getElementById('snow');
+  const ctx = snowCanvas.getContext('2d');
+  const cometsCanvas = document.getElementById('comets');
+  const cctx2 = cometsCanvas.getContext('2d');
+  const confettiCanvas = document.getElementById('confetti');
+  const cctx = confettiCanvas.getContext('2d');
 
-  function resizeStars() {
-    starsCanvas.width = window.innerWidth * devicePixelRatio;
-    starsCanvas.height = window.innerHeight * devicePixelRatio;
-    starsCanvas.style.width = window.innerWidth + 'px';
-    starsCanvas.style.height = window.innerHeight + 'px';
-    sctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    initStars(); initNebulas();
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+
+  let stars = [], nebulas = [];
+  let flakes = [], comets = [], confetti = [];
+  let pointer = { x: -999, y: -999, active: false };
+  let starPointer = { nx: 0, ny: 0 };
+
+  // Кэш луны
+  const moonCache = document.createElement('canvas');
+  const moonCacheCtx = moonCache.getContext('2d');
+  let moonCacheKey = '';
+  let moonCacheR = 0;
+
+  function setupCanvas(canvas, c) {
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
+
+  function resizeAll() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    setupCanvas(starsCanvas, sctx);
+    setupCanvas(snowCanvas, ctx);
+    setupCanvas(cometsCanvas, cctx2);
+    setupCanvas(confettiCanvas, cctx);
+    initStars();
+    initNebulas();
+    initFlakes();
+    moonCacheKey = '';
+  }
+
   function initStars() {
-    const count = Math.floor((window.innerWidth * window.innerHeight) / 6000);
+    const count = Math.min(160, Math.floor((W * H) / 7000));
     stars = Array.from({ length: count }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight * 0.75,
+      x: Math.random() * W,
+      y: Math.random() * H * 0.75,
       r: Math.random() * 1.3 + 0.3,
       phase: Math.random() * Math.PI * 2,
       speed: Math.random() * 0.02 + 0.008,
@@ -1601,58 +1649,87 @@ waitForTelegram(() => {
       depth: Math.random() * 0.6 + 0.4
     }));
   }
+
   function initNebulas() {
     nebulas = [
-      { x: window.innerWidth * 0.2, y: window.innerHeight * 0.3, r: 320, color: '120,80,255', vx: 0.05, vy: 0.02, alpha: 0.10 },
-      { x: window.innerWidth * 0.8, y: window.innerHeight * 0.6, r: 380, color: '80,140,255', vx: -0.04, vy: 0.03, alpha: 0.08 },
-      { x: window.innerWidth * 0.5, y: window.innerHeight * 0.8, r: 300, color: '255,90,120', vx: 0.03, vy: -0.02, alpha: 0.07 }
+      { x: W * 0.2, y: H * 0.3, r: 320, color: '120,80,255', vx: 0.05, vy: 0.02, alpha: 0.10 },
+      { x: W * 0.8, y: H * 0.6, r: 380, color: '80,140,255', vx: -0.04, vy: 0.03, alpha: 0.08 },
+      { x: W * 0.5, y: H * 0.8, r: 300, color: '255,90,120', vx: 0.03, vy: -0.02, alpha: 0.07 }
     ];
   }
 
-  function drawMoon(ctx, cx, cy, r, moon) {
-    ctx.save();
-    const halo = ctx.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.2);
+  function initFlakes() {
+    const count = Math.min(60, Math.floor(W / 16));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2.2 + 0.6,
+      speedY: Math.random() * 0.6 + 0.3,
+      speedX: Math.random() * 0.4 - 0.2,
+      drift: Math.random() * Math.PI * 2,
+      alpha: Math.random() * 0.5 + 0.3,
+      vx: 0, vy: 0
+    }));
+  }
+
+  function renderMoonCache(r, moon) {
+    const size = Math.ceil(r * 5);
+    moonCache.width = size * DPR;
+    moonCache.height = size * DPR;
+    moonCacheCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const c = moonCacheCtx;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    const halo = c.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.2);
     const haloAlpha = moon.name === 'полнолуние' ? 0.45 : 0.25;
     halo.addColorStop(0, `rgba(255,250,220,${haloAlpha})`);
     halo.addColorStop(1, 'rgba(255,250,220,0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath(); ctx.arc(cx, cy, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    c.fillStyle = halo;
+    c.beginPath(); c.arc(cx, cy, r * 2.2, 0, Math.PI * 2); c.fill();
 
-    const moonGrad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+    const moonGrad = c.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
     moonGrad.addColorStop(0, '#fffbe8');
     moonGrad.addColorStop(0.6, '#e8e2c8');
     moonGrad.addColorStop(1, '#b8b39a');
-    ctx.fillStyle = moonGrad;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    c.fillStyle = moonGrad;
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
 
     const shadowOffset = Math.cos(moon.rawFraction * Math.PI * 2) * r * 2;
-    ctx.save();
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = 'rgba(10,10,20,0.92)';
-    ctx.beginPath(); ctx.arc(cx + shadowOffset, cy, r, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    c.save();
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
+    c.fillStyle = 'rgba(10,10,20,0.92)';
+    c.beginPath(); c.arc(cx + shadowOffset, cy, r, 0, Math.PI * 2); c.fill();
+    c.restore();
 
-    ctx.fillStyle = 'rgba(150,140,110,0.30)';
-    ctx.beginPath(); ctx.arc(cx - r * 0.25, cy - r * 0.25, r * 0.10, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + r * 0.20, cy + r * 0.15, r * 0.14, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx - r * 0.10, cy + r * 0.35, r * 0.08, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    c.fillStyle = 'rgba(150,140,110,0.30)';
+    c.beginPath(); c.arc(cx - r * 0.25, cy - r * 0.25, r * 0.10, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx + r * 0.20, cy + r * 0.15, r * 0.14, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx - r * 0.10, cy + r * 0.35, r * 0.08, 0, Math.PI * 2); c.fill();
+
+    moonCacheKey = `${moon.index}_${Math.round(moon.rawFraction * 100)}_${Math.round(r)}`;
+    moonCacheR = r;
   }
 
-  function drawStars() {
-    sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  let lastMoon = getMoon();
+  let moonCheckTimer = 0;
+
+  function drawStarsFrame() {
+    sctx.clearRect(0, 0, W, H);
+
     for (const n of nebulas) {
       n.x += n.vx; n.y += n.vy;
-      if (n.x < -n.r) n.x = window.innerWidth + n.r;
-      if (n.x > window.innerWidth + n.r) n.x = -n.r;
-      if (n.y < -n.r) n.y = window.innerHeight + n.r;
-      if (n.y > window.innerHeight + n.r) n.y = -n.r;
+      if (n.x < -n.r) n.x = W + n.r;
+      if (n.x > W + n.r) n.x = -n.r;
+      if (n.y < -n.r) n.y = H + n.r;
+      if (n.y > H + n.r) n.y = -n.r;
       const g = sctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
       g.addColorStop(0, `rgba(${n.color},${n.alpha})`);
       g.addColorStop(1, `rgba(${n.color},0)`);
       sctx.fillStyle = g;
       sctx.beginPath(); sctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); sctx.fill();
     }
+
     for (const s of stars) {
       s.phase += s.speed;
       const twinkle = 0.5 + 0.5 * Math.sin(s.phase);
@@ -1666,49 +1743,27 @@ waitForTelegram(() => {
         sctx.fillStyle = `rgba(180,200,255,${alpha * 0.15})`; sctx.fill();
       }
     }
-    const moon = getMoon();
-    const moonR = Math.min(window.innerWidth, window.innerHeight) * 0.085;
-    const moonX = window.innerWidth - moonR * 1.9 + starPointer.nx * 18;
+
+    const moonR = Math.min(W, H) * 0.085;
+    const moonX = W - moonR * 1.9 + starPointer.nx * 18;
     const moonY = moonR * 2.3 + 146 + starPointer.ny * 18;
-    drawMoon(sctx, moonX, moonY, moonR, moon);
-    requestAnimationFrame(drawStars);
-  }
-  window.addEventListener('resize', resizeStars);
-  resizeStars(); drawStars();
 
-  const canvas = document.getElementById('snow');
-  const ctx = canvas.getContext('2d');
-  let flakes = [];
-  let pointer = { x: -999, y: -999, active: false };
+    const key = `${lastMoon.index}_${Math.round(lastMoon.rawFraction * 100)}_${Math.round(moonR)}`;
+    if (key !== moonCacheKey || moonCacheR !== moonR) {
+      renderMoonCache(moonR, lastMoon);
+    }
+    const size = moonCache.width / DPR;
+    sctx.drawImage(moonCache, moonX - size / 2, moonY - size / 2, size, size);
+  }
 
-  function resize() {
-    canvas.width = window.innerWidth * devicePixelRatio;
-    canvas.height = window.innerHeight * devicePixelRatio;
-    canvas.style.width = window.innerWidth + 'px';
-    canvas.style.height = window.innerHeight + 'px';
-    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    initFlakes();
-  }
-  function initFlakes() {
-    const count = Math.floor(window.innerWidth / 12);
-    flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: Math.random() * 2.2 + 0.6,
-      speedY: Math.random() * 0.6 + 0.3,
-      speedX: Math.random() * 0.4 - 0.2,
-      drift: Math.random() * Math.PI * 2,
-      alpha: Math.random() * 0.5 + 0.3,
-      vx: 0, vy: 0
-    }));
-  }
-  function drawSnow() {
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  function drawSnowFrame() {
+    ctx.clearRect(0, 0, W, H);
     for (const f of flakes) {
       if (pointer.active) {
         const dx = f.x - pointer.x, dy = f.y - pointer.y;
-        const dist = Math.sqrt(dx*dx + dy*dy);
-        if (dist < 90 && dist > 0.1) {
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 8100 && distSq > 0.01) {
+          const dist = Math.sqrt(distSq);
           const force = (90 - dist) / 90 * 0.9;
           f.vx += (dx / dist) * force;
           f.vy += (dy / dist) * force;
@@ -1718,40 +1773,16 @@ waitForTelegram(() => {
       f.y += f.speedY + f.vy;
       f.drift += 0.01;
       f.x += f.speedX + Math.sin(f.drift) * 0.3 + f.vx;
-      if (f.y > window.innerHeight + 5) { f.y = -5; f.x = Math.random() * window.innerWidth; f.vx = f.vy = 0; }
-      if (f.x > window.innerWidth + 5) f.x = -5;
-      if (f.x < -5) f.x = window.innerWidth + 5;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; f.vx = f.vy = 0; }
+      if (f.x > W + 5) f.x = -5;
+      if (f.x < -5) f.x = W + 5;
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255,255,255,${f.alpha})`; ctx.fill();
     }
-    requestAnimationFrame(drawSnow);
   }
-  window.addEventListener('resize', resize);
-  resize(); drawSnow();
 
-  const cometsCanvas = document.getElementById('comets');
-  const cctx2 = cometsCanvas.getContext('2d');
-  let comets = [];
-  function resizeComets() {
-    cometsCanvas.width = window.innerWidth * devicePixelRatio;
-    cometsCanvas.height = window.innerHeight * devicePixelRatio;
-    cometsCanvas.style.width = window.innerWidth + 'px';
-    cometsCanvas.style.height = window.innerHeight + 'px';
-    cctx2.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  }
-  window.addEventListener('resize', resizeComets);
-  resizeComets();
-
-  function spawnComet() {
-    const startX = Math.random() * window.innerWidth * 0.8 + window.innerWidth * 0.1;
-    const startY = Math.random() * window.innerHeight * 0.4;
-    const angle = Math.PI * 0.75 + (Math.random() - 0.5) * 0.3;
-    const speed = Math.random() * 4 + 6;
-    const length = Math.random() * 80 + 120;
-    comets.push({ x: startX, y: startY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, length, life: 1 });
-  }
-  function drawComets() {
-    cctx2.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  function drawCometsFrame() {
+    cctx2.clearRect(0, 0, W, H);
     for (const c of comets) {
       c.x += c.vx; c.y += c.vy; c.life -= 0.008;
       const tailX = c.x - c.vx * (c.length / 8);
@@ -1765,14 +1796,72 @@ waitForTelegram(() => {
       cctx2.beginPath(); cctx2.arc(c.x, c.y, 2, 0, Math.PI * 2);
       cctx2.fillStyle = `rgba(255,255,255,${Math.max(0, c.life)})`; cctx2.fill();
     }
-    comets = comets.filter(c => c.life > 0 && c.x > -200 && c.y < window.innerHeight + 200);
-    requestAnimationFrame(drawComets);
+    if (comets.length) {
+      comets = comets.filter(c => c.life > 0 && c.x > -200 && c.y < H + 200);
+    }
+  }
+
+  function drawConfettiFrame() {
+    if (confetti.length === 0) return;
+    cctx.clearRect(0, 0, W, H);
+    confetti = confetti.filter(p => p.life > 0);
+    for (const p of confetti) {
+      p.vy += 0.25; p.vx *= 0.98; p.x += p.vx; p.y += p.vy;
+      p.rot += p.vr; p.life -= 0.012;
+      cctx.save(); cctx.translate(p.x, p.y); cctx.rotate(p.rot);
+      cctx.globalAlpha = Math.max(0, p.life);
+      cctx.fillStyle = p.color;
+      cctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 1.6);
+      cctx.restore();
+    }
+  }
+
+  let rafId = null;
+  let lastTime = 0;
+  function loop(ts) {
+    if (!lastTime) lastTime = ts;
+    const dt = ts - lastTime;
+    lastTime = ts;
+
+    drawStarsFrame();
+    drawSnowFrame();
+    drawCometsFrame();
+    drawConfettiFrame();
+
+    moonCheckTimer += dt;
+    if (moonCheckTimer > 60000) {
+      moonCheckTimer = 0;
+      lastMoon = getMoon();
+    }
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    } else {
+      if (!rafId) { lastTime = 0; rafId = requestAnimationFrame(loop); }
+    }
+  });
+
+  function spawnComet() {
+    const startX = Math.random() * W * 0.8 + W * 0.1;
+    const startY = Math.random() * H * 0.4;
+    const angle = Math.PI * 0.75 + (Math.random() - 0.5) * 0.3;
+    const speed = Math.random() * 4 + 6;
+    const length = Math.random() * 80 + 120;
+    comets.push({ x: startX, y: startY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, length, life: 1 });
   }
   function scheduleComet() {
     const delay = Math.random() * 7000 + 8000;
     setTimeout(() => { spawnComet(); scheduleComet(); }, delay);
   }
-  drawComets(); scheduleComet();
+
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+  rafId = requestAnimationFrame(loop);
+  scheduleComet();
 
   function updateCountdown() {
     const now = new Date();
@@ -1795,19 +1884,6 @@ waitForTelegram(() => {
     document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
   }
   updateCountdown(); setInterval(updateCountdown, 1000);
-
-  const confettiCanvas = document.getElementById('confetti');
-  const cctx = confettiCanvas.getContext('2d');
-  let confetti = [];
-  function resizeConfetti() {
-    confettiCanvas.width = window.innerWidth * devicePixelRatio;
-    confettiCanvas.height = window.innerHeight * devicePixelRatio;
-    confettiCanvas.style.width = window.innerWidth + 'px';
-    confettiCanvas.style.height = window.innerHeight + 'px';
-    cctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  }
-  window.addEventListener('resize', resizeConfetti);
-  resizeConfetti();
 
   const CONFETTI_COLORS = ['#ff5a5a','#ffd24a','#4aff7a','#4ab8ff','#b04aff','#ffffff'];
   function burstConfetti(el) {
@@ -1832,21 +1908,6 @@ waitForTelegram(() => {
       });
     }
   }
-  function drawConfetti() {
-    cctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    confetti = confetti.filter(p => p.life > 0);
-    for (const p of confetti) {
-      p.vy += 0.25; p.vx *= 0.98; p.x += p.vx; p.y += p.vy;
-      p.rot += p.vr; p.life -= 0.012;
-      cctx.save(); cctx.translate(p.x, p.y); cctx.rotate(p.rot);
-      cctx.globalAlpha = Math.max(0, p.life);
-      cctx.fillStyle = p.color;
-      cctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 1.6);
-      cctx.restore();
-    }
-    requestAnimationFrame(drawConfetti);
-  }
-  drawConfetti();
 
   const bgEl = document.getElementById('bg');
   const garlandEl = document.getElementById('garland');
@@ -1856,8 +1917,8 @@ waitForTelegram(() => {
     pointer.x = x; pointer.y = y; pointer.active = true;
     glowEl.style.left = x + 'px'; glowEl.style.top = y + 'px';
     glowEl.style.opacity = '1';
-    const nx = (x / window.innerWidth - 0.5) * 2;
-    const ny = (y / window.innerHeight - 0.5) * 2;
+    const nx = (x / W - 0.5) * 2;
+    const ny = (y / H - 0.5) * 2;
     bgEl.style.transform = `translate(${nx * -10}px, ${ny * -10}px)`;
     garlandEl.style.transform = `translate(${nx * 6}px, 0)`;
     starPointer.nx = nx; starPointer.ny = ny;
