@@ -120,11 +120,12 @@
     touch-action: manipulation;
     white-space: nowrap;
     text-align: center;
-    transition: background .2s ease, color .2s ease;
+    transition: background .2s ease, color .2s ease, box-shadow .2s ease;
   }
   .tab.active {
     background: rgba(255,210,74,.16);
     color: #ffd24a;
+    box-shadow: 0 0 10px rgba(255,210,74,.25);
   }
   .tab:focus-visible {
     outline: 2px solid rgba(255,210,74,.6);
@@ -158,21 +159,20 @@
     border-radius: 3px;
     background: linear-gradient(90deg, #ffd24a, #ff9a3a);
     box-shadow: 0 0 10px rgba(255,210,74,.5);
-    transition: width .4s ease;
+    transition: width .6s cubic-bezier(.2,.8,.2,1);
   }
 
-  /* ===== ЁЛКА ===== */
+  /* ===== ЁЛКА (СТРОГО ФОН) ===== */
   .tree-shadow {
     position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
     width: min(220px, 50vw); height: 16px;
     background: radial-gradient(ellipse at center, rgba(0,0,0,.5) 0%, transparent 70%);
-    z-index: 1; pointer-events: none; filter: blur(5px);
+    z-index: 0; pointer-events: none; filter: blur(5px);
   }
 
   .tree-wrap {
     position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%);
-    width: min(160px, 38vw); z-index: 1; pointer-events: none;
-    filter: drop-shadow(0 0 24px rgba(80,120,255,.18));
+    width: min(160px, 38vw); z-index: 0; pointer-events: none;
   }
 
   .tree { width: 100%; height: auto; display: block; transform-origin: 50% 100%; animation: treeSway 6s ease-in-out infinite; }
@@ -249,6 +249,7 @@
     letter-spacing: -.01em; min-height: 3em;
     animation: rise .7s cubic-bezier(.2,.8,.2,1) both;
     text-wrap: balance;
+    text-shadow: 0 2px 12px rgba(0,0,0,.35);
   }
 
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
@@ -286,11 +287,11 @@
     -webkit-backdrop-filter: blur(6px);
     position: relative; z-index: 5;
     touch-action: manipulation;
-    box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    box-shadow: 0 4px 14px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
     white-space: nowrap;
   }
   .again:hover:not(:disabled)  { background: rgba(255,255,255,.16); }
-  .again:active:not(:disabled) { transform: scale(.96); }
+  .again:active:not(:disabled) { transform: scale(.97); }
   .again:disabled { opacity: .4; cursor: default; transform: none; }
   .again:focus-visible { outline: 2px solid rgba(255,210,74,.6); outline-offset: 2px; }
 
@@ -299,12 +300,14 @@
     position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
     z-index: 3; display: inline-flex; align-items: center; gap: 7px;
     padding: 9px 16px; border-radius: 999px;
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,210,74,.18);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     font-size: 12px; letter-spacing: .06em;
     text-transform: uppercase; color: rgba(245,245,247,.85);
     pointer-events: none; white-space: nowrap;
+    box-shadow: 0 4px 18px rgba(255,210,74,.08), inset 0 1px 0 rgba(255,255,255,.05);
   }
   .countdown .num {
     font-weight: 700; font-size: 14px; color: #ffd24a; letter-spacing: 0;
@@ -314,10 +317,10 @@
 
   /* ===== ИЗБРАННОЕ ===== */
   .fav-btn {
-    position: fixed; bottom: 72px; right: 14px;
+    position: fixed; bottom: 78px; right: 14px;
     z-index: 5; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
-    color: #f5f5f7; width: 42px; height: 42px; border-radius: 50%;
-    cursor: pointer; font-size: 18px;
+    color: #f5f5f7; width: 40px; height: 40px; border-radius: 50%;
+    cursor: pointer; font-size: 17px;
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     touch-action: manipulation; transition: transform .15s ease, background .2s ease, border-color .2s ease;
@@ -335,9 +338,19 @@
     background: rgba(10,10,20,.75);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    padding: 20px; opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    padding: 20px; opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
   }
   .modal.open { opacity: 1; pointer-events: auto; }
+  .modal.open .modal-panel,
+  .modal.open .restore-panel,
+  .modal.open .reward-panel {
+    animation: modalPop .28s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(10px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
 
   .modal-panel {
     max-width: 520px; width: 100%; max-height: 82vh;
@@ -385,11 +398,6 @@
     border: 1px solid rgba(255,210,74,.5);
     border-radius: 24px; padding: 32px 22px 26px; text-align: center;
     box-shadow: 0 0 60px rgba(255,210,74,.3), 0 0 120px rgba(255,210,74,.15), 0 12px 40px rgba(0,0,0,.5);
-    animation: rewardPop .5s cubic-bezier(.2,1.4,.4,1) both;
-  }
-  @keyframes rewardPop {
-    from { opacity: 0; transform: scale(.7) translateY(20px); }
-    to   { opacity: 1; transform: scale(1) translateY(0); }
   }
   .reward-icon { font-size: 54px; margin-bottom: 8px; animation: rewardIconBounce 1s ease-in-out infinite; }
   @keyframes rewardIconBounce { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.1); } }
@@ -1610,7 +1618,6 @@ waitForTelegram(() => {
   let pointer = { x: -999, y: -999, active: false };
   let starPointer = { nx: 0, ny: 0 };
 
-  // Кэш луны
   const moonCache = document.createElement('canvas');
   const moonCacheCtx = moonCache.getContext('2d');
   let moonCacheKey = '';
@@ -1645,7 +1652,7 @@ waitForTelegram(() => {
       r: Math.random() * 1.3 + 0.3,
       phase: Math.random() * Math.PI * 2,
       speed: Math.random() * 0.02 + 0.008,
-      baseAlpha: Math.random() * 0.6 + 0.3,
+      baseAlpha: Math.random() * 0.55 + 0.3,
       depth: Math.random() * 0.6 + 0.4
     }));
   }
@@ -1746,7 +1753,7 @@ waitForTelegram(() => {
 
     const moonR = Math.min(W, H) * 0.085;
     const moonX = W - moonR * 1.9 + starPointer.nx * 18;
-    const moonY = moonR * 2.3 + 146 + starPointer.ny * 18;
+    const moonY = moonR * 2.3 + 154 + starPointer.ny * 18;
 
     const key = `${lastMoon.index}_${Math.round(lastMoon.rawFraction * 100)}_${Math.round(moonR)}`;
     if (key !== moonCacheKey || moonCacheR !== moonR) {
