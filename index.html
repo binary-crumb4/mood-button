@@ -21,6 +21,9 @@
     overscroll-behavior: none;
   }
 
+  /* безопасный отступ сверху — заполняется из JS */
+  :root { --tg-top: 70px; }
+
   .bg {
     position: fixed;
     inset: -40px;
@@ -163,23 +166,27 @@
   .countdown .label { opacity: .7; }
 
   .streak-badge {
-    position: fixed; top: 70px; left: 20px; z-index: 4;
+    position: fixed;
+    top: calc(var(--tg-top) + 6px);
+    left: 12px;
+    z-index: 4;
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 12px; border-radius: 999px;
     background: rgba(255,210,74,.10); border: 1px solid rgba(255,210,74,.25);
     backdrop-filter: blur(8px); font-size: 12px; letter-spacing: .04em;
     color: #ffd24a; pointer-events: none;
-    max-width: calc(50vw - 20px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    max-width: 42vw;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .streak-badge .fire { font-size: 14px; flex-shrink: 0; }
   .streak-badge .num { font-weight: 700; font-variant-numeric: tabular-nums; }
   .streak-badge .restores { font-size: 10px; opacity: .7; margin-left: 4px; }
 
   .progress-wrap {
-    position: fixed; top: 104px; left: 20px; z-index: 4;
+    position: fixed;
+    top: calc(var(--tg-top) + 40px);
+    left: 12px;
+    z-index: 4;
     width: 140px;
     pointer-events: none;
   }
@@ -201,14 +208,17 @@
   }
 
   .tabs {
-    position: fixed; top: 70px; right: 20px; z-index: 5;
-    display: inline-flex; gap: 6px;
+    position: fixed;
+    top: calc(var(--tg-top) + 6px);
+    right: 12px;
+    z-index: 5;
+    display: inline-flex; gap: 4px;
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
-    backdrop-filter: blur(8px); border-radius: 999px; padding: 4px;
+    backdrop-filter: blur(8px); border-radius: 999px; padding: 3px;
   }
   .tab {
     background: transparent; border: none; color: rgba(245,245,247,.7);
-    font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 999px;
+    font: inherit; font-size: 11px; padding: 5px 10px; border-radius: 999px;
     cursor: pointer; touch-action: manipulation;
   }
   .tab.active { background: rgba(255,255,255,.14); color: #f5f5f7; }
@@ -228,10 +238,7 @@
     -webkit-overflow-scrolling: touch; touch-action: pan-y;
   }
 
-  .modal-head {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 18px;
-  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
   .modal-title { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
   .modal-close {
     background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
@@ -255,14 +262,8 @@
     font-weight: 600; cursor: pointer; touch-action: manipulation;
     transition: transform .15s ease, background .2s ease;
   }
-  .restore-btn.primary {
-    background: rgba(255,210,74,.2); border: 1px solid rgba(255,210,74,.5); color: #ffd24a;
-  }
-  .restore-btn.primary:hover { background: rgba(255,210,74,.3); }
-  .restore-btn.secondary {
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #f5f5f7;
-  }
-  .restore-btn.secondary:hover { background: rgba(255,255,255,.12); }
+  .restore-btn.primary { background: rgba(255,210,74,.2); border: 1px solid rgba(255,210,74,.5); color: #ffd24a; }
+  .restore-btn.secondary { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #f5f5f7; }
   .restore-btn:disabled { opacity: .4; cursor: default; }
 
   .reward-panel {
@@ -278,33 +279,17 @@
     from { opacity: 0; transform: scale(.7) translateY(20px); }
     to   { opacity: 1; transform: scale(1) translateY(0); }
   }
-  .reward-icon {
-    font-size: 56px; margin-bottom: 8px;
-    animation: rewardIconBounce 1s ease-in-out infinite;
-  }
-  @keyframes rewardIconBounce {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50%      { transform: translateY(-8px) scale(1.1); }
-  }
-  .reward-title {
-    font-size: 14px; letter-spacing: .08em; text-transform: uppercase;
-    color: rgba(255,210,74,.8); margin-bottom: 10px;
-  }
-  .reward-name {
-    font-size: 22px; font-weight: 800; line-height: 1.2;
-    color: #ffd24a; margin-bottom: 6px;
-    text-shadow: 0 0 20px rgba(255,210,74,.4);
-  }
-  .reward-streak {
-    font-size: 13px; opacity: .7; margin-bottom: 20px;
-  }
+  .reward-icon { font-size: 56px; margin-bottom: 8px; animation: rewardIconBounce 1s ease-in-out infinite; }
+  @keyframes rewardIconBounce { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.1); } }
+  .reward-title { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,210,74,.8); margin-bottom: 10px; }
+  .reward-name { font-size: 22px; font-weight: 800; line-height: 1.2; color: #ffd24a; margin-bottom: 6px; text-shadow: 0 0 20px rgba(255,210,74,.4); }
+  .reward-streak { font-size: 13px; opacity: .7; margin-bottom: 20px; }
   .reward-btn {
     padding: 12px 30px; border-radius: 999px; font: inherit; font-size: 15px;
     font-weight: 600; cursor: pointer; touch-action: manipulation;
     background: rgba(255,210,74,.2); border: 1px solid rgba(255,210,74,.5); color: #ffd24a;
     transition: transform .15s ease, background .2s ease;
   }
-  .reward-btn:hover { background: rgba(255,210,74,.3); }
   .reward-btn:active { transform: scale(.96); }
 
   .ach-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -326,25 +311,15 @@
   .cal-day {
     aspect-ratio: 1; border-radius: 10px; background: rgba(255,255,255,.04);
     border: 1px solid transparent; display: grid; place-items: center;
-    font-size: 12px; cursor: pointer; position: relative;
-    touch-action: manipulation;
+    font-size: 12px; cursor: pointer; position: relative; touch-action: manipulation;
   }
   .cal-day.empty { background: transparent; cursor: default; }
   .cal-day.opened { background: rgba(255,210,74,.15); border-color: rgba(255,210,74,.4); }
-  .cal-day.opened::after {
-    content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px;
-    border-radius: 50%; background: #ffd24a;
-  }
+  .cal-day.opened::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: #ffd24a; }
   .cal-day.today { border-color: rgba(120,150,255,.6); }
-
-  .cal-fav {
-    margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.08);
-  }
+  .cal-fav { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.08); }
   .cal-fav-title { font-size: 12px; opacity: .6; margin-bottom: 8px; }
-  .cal-fav-item {
-    padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04);
-    font-size: 12px; margin-bottom: 6px; line-height: 1.35;
-  }
+  .cal-fav-item { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); font-size: 12px; margin-bottom: 6px; line-height: 1.35; }
 
   .fav-btn {
     position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
@@ -359,12 +334,12 @@
   #confetti { position: fixed; inset: 0; z-index: 6; pointer-events: none; touch-action: none; }
 
   @media (max-height: 600px) {
-    .moon  { margin-top: 18px; }
+    .moon { margin-top: 18px; }
     .again { margin-top: 24px; }
     .countdown { bottom: 10px; padding: 8px 14px; font-size: 11px; gap: 6px; }
     .countdown .num { font-size: 13px; }
     .fav-btn { bottom: 62px; }
-    .progress-wrap { top: 96px; width: 110px; }
+    .progress-wrap { width: 110px; }
     .progress-text { font-size: 9px; }
   }
 
@@ -374,51 +349,13 @@
     .ach-grid { grid-template-columns: 1fr; }
   }
 
-  @media (max-width: 480px) {
-    .streak-badge {
-      top: 66px; left: 10px;
-      padding: 5px 10px;
-      font-size: 11px;
-      gap: 4px;
-    }
+  @media (max-width: 380px) {
+    .streak-badge { max-width: 38vw; font-size: 10px; padding: 4px 8px; }
     .streak-badge .fire { font-size: 12px; }
     .streak-badge .restores { display: none; }
-
-    .progress-wrap {
-      top: 94px; left: 10px;
-      width: 110px;
-    }
-    .progress-text { font-size: 9px; }
-
-    .tabs {
-      top: 66px; right: 10px;
-      padding: 3px;
-      gap: 3px;
-    }
-    .tab {
-      font-size: 10px;
-      padding: 5px 9px;
-    }
-  }
-
-  @media (max-width: 360px) {
-    .streak-badge {
-      top: 62px; left: 8px;
-      padding: 4px 8px;
-      font-size: 10px;
-    }
-    .progress-wrap {
-      top: 88px; left: 8px;
-      width: 90px;
-    }
-    .progress-text { font-size: 8px; }
-    .tabs {
-      top: 62px; right: 8px;
-    }
-    .tab {
-      font-size: 9px;
-      padding: 4px 7px;
-    }
+    .tabs { gap: 2px; padding: 2px; }
+    .tab { font-size: 9px; padding: 4px 7px; }
+    .progress-wrap { width: 90px; }
   }
 </style>
 </head>
@@ -436,25 +373,25 @@
   <svg class="tree" viewBox="0 0 200 280">
     <defs>
       <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%"   stop-color="#143a24"/>
-        <stop offset="50%"  stop-color="#0e2a1a"/>
+        <stop offset="0%" stop-color="#143a24"/>
+        <stop offset="50%" stop-color="#0e2a1a"/>
         <stop offset="100%" stop-color="#07160e"/>
       </linearGradient>
       <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%"   stop-color="#2a1a10"/>
-        <stop offset="50%"  stop-color="#3a2416"/>
+        <stop offset="0%" stop-color="#2a1a10"/>
+        <stop offset="50%" stop-color="#3a2416"/>
         <stop offset="100%" stop-color="#1a0f08"/>
       </linearGradient>
       <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%"   stop-color="#ffffff" stop-opacity=".95"/>
+        <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
         <stop offset="100%" stop-color="#c8d8f0" stop-opacity=".4"/>
       </linearGradient>
       <radialGradient id="treeGlow" cx="50%" cy="100%" r="60%">
-        <stop offset="0%"   stop-color="#4ab8ff" stop-opacity=".25"/>
+        <stop offset="0%" stop-color="#4ab8ff" stop-opacity=".25"/>
         <stop offset="100%" stop-color="#4ab8ff" stop-opacity="0"/>
       </radialGradient>
       <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%"   stop-color="#fff6c8"/>
+        <stop offset="0%" stop-color="#fff6c8"/>
         <stop offset="100%" stop-color="#ffd24a"/>
       </linearGradient>
     </defs>
@@ -475,18 +412,12 @@
     <polygon points="100,70 48,128 152,128" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
     <polygon points="100,45 58,98 142,98" fill="url(#treeGrad)"/>
     <polygon points="100,45 58,98 142,98" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
-    <polygon points="8,248 20,244 30,248 42,243 54,248 66,243 78,248 90,243 102,248 114,243 126,248 138,243 150,248 162,243 174,248 186,243 192,248"
-             fill="url(#snowGrad)" opacity=".85"/>
-    <polygon points="18,218 30,214 42,218 54,213 66,218 78,213 90,218 102,213 114,218 126,213 138,218 150,213 162,218 174,213 182,218"
-             fill="url(#snowGrad)" opacity=".8"/>
-    <polygon points="28,188 40,184 52,188 64,183 76,188 88,183 100,188 112,183 124,188 136,183 148,188 160,183 172,188"
-             fill="url(#snowGrad)" opacity=".75"/>
-    <polygon points="38,158 50,154 62,158 74,153 86,158 98,153 110,158 122,153 134,158 146,153 162,158"
-             fill="url(#snowGrad)" opacity=".7"/>
-    <polygon points="48,128 60,124 72,128 84,123 96,128 108,123 120,128 132,123 152,128"
-             fill="url(#snowGrad)" opacity=".65"/>
-    <polygon points="58,98 70,94 82,98 94,93 106,98 118,93 130,98 142,98"
-             fill="url(#snowGrad)" opacity=".6"/>
+    <polygon points="8,248 20,244 30,248 42,243 54,248 66,243 78,248 90,243 102,248 114,243 126,248 138,243 150,248 162,243 174,248 186,243 192,248" fill="url(#snowGrad)" opacity=".85"/>
+    <polygon points="18,218 30,214 42,218 54,213 66,218 78,213 90,218 102,213 114,218 126,213 138,218 150,213 162,218 174,213 182,218" fill="url(#snowGrad)" opacity=".8"/>
+    <polygon points="28,188 40,184 52,188 64,183 76,188 88,183 100,188 112,183 124,188 136,183 148,188 160,183 172,188" fill="url(#snowGrad)" opacity=".75"/>
+    <polygon points="38,158 50,154 62,158 74,153 86,158 98,153 110,158 122,153 134,158 146,153 162,158" fill="url(#snowGrad)" opacity=".7"/>
+    <polygon points="48,128 60,124 72,128 84,123 96,128 108,123 120,128 132,123 152,128" fill="url(#snowGrad)" opacity=".65"/>
+    <polygon points="58,98 70,94 82,98 94,93 106,98 118,93 130,98 142,98" fill="url(#snowGrad)" opacity=".6"/>
     <g class="tree-lights">
       <circle cx="100" cy="52"  r="3.2" fill="#ffd24a"/>
       <circle cx="86"  cy="64"  r="3.2" fill="#ff5a5a"/>
@@ -517,8 +448,7 @@
       <circle cx="160" cy="242" r="3.2" fill="#ff5a5a"/>
     </g>
     <g class="tree-star">
-      <polygon points="100,18 104,32 118,32 107,41 111,55 100,46 89,55 93,41 82,32 96,32"
-               fill="url(#starGrad)" stroke="#ffb84a" stroke-width=".8"/>
+      <polygon points="100,18 104,32 118,32 107,41 111,55 100,46 89,55 93,41 82,32 96,32" fill="url(#starGrad)" stroke="#ffb84a" stroke-width=".8"/>
       <circle cx="100" cy="36" r="14" fill="#ffd24a" opacity=".18"/>
     </g>
   </svg>
@@ -636,53 +566,56 @@
 <canvas id="confetti"></canvas>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
 <script>
-// ============================================================
-// ЖДЁМ TELEGRAM SDK
-// ============================================================
-function waitForTelegram(callback) {
-  if (window.Telegram && window.Telegram.WebApp) {
-    callback();
-  } else {
-    setTimeout(() => waitForTelegram(callback), 50);
-  }
+function waitForTelegram(cb) {
+  if (window.Telegram && window.Telegram.WebApp) cb();
+  else setTimeout(() => waitForTelegram(cb), 50);
 }
 
 waitForTelegram(() => {
   const tg = window.Telegram.WebApp;
 
-  // === ЗАЩИТА: ТОЛЬКО С МЕТКИ ===
   const SECRET_START = 'lepeshka2026';
   const startParam = tg.initDataUnsafe?.start_param;
-
   if (startParam !== SECRET_START) {
     document.body.innerHTML = `
-      <div style="
-        position: fixed; inset: 0; display: grid; place-items: center;
-        background: #0a0a14; color: #f5f5f7; text-align: center; padding: 24px;
-        font-family: system-ui, -apple-system, sans-serif;
-      ">
+      <div style="position:fixed;inset:0;display:grid;place-items:center;background:#0a0a14;color:#f5f5f7;text-align:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;">
         <div>
-          <div style="font-size: 64px; margin-bottom: 16px;">🎄</div>
-          <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Поднеси брелок</div>
-          <div style="font-size: 14px; opacity: .6;">Просто коснись брелока телефоном</div>
+          <div style="font-size:64px;margin-bottom:16px;">🎄</div>
+          <div style="font-size:18px;font-weight:600;margin-bottom:8px;">Поднеси брелок</div>
+          <div style="font-size:14px;opacity:.6;">Просто коснись брелока телефоном</div>
         </div>
       </div>
     `;
     throw new Error('No NFC start_param');
   }
 
-  // === ПОЛНОЭКРАННЫЙ РЕЖИМ ===
-  if (tg.expand) tg.expand();
-  if (tg.requestFullscreen && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
-    try { tg.requestFullscreen(); } catch (e) {}
+  // Безопасный отступ сверху: учитываем шапку Telegram + safe area
+  function updateTopInset() {
+    const inset = (tg.safeAreaInset && tg.safeAreaInset.top) || 0;
+    const contentInset = (tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0;
+    const envTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sab-top') || '0', 10);
+    const top = Math.max(inset + contentInset, envTop, 56);
+    document.documentElement.style.setProperty('--tg-top', top + 'px');
   }
+
+  // Пытаемся подстроиться под safe area Safari/iOS
+  document.documentElement.style.setProperty('--sab-top', 'env(safe-area-inset-top)');
+
+  if (tg.expand) tg.expand();
   if (tg.setHeaderColor) tg.setHeaderColor('#0a0a14');
   if (tg.setBackgroundColor) tg.setBackgroundColor('#0a0a14');
   if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
 
-  // === КНОПКА «НАЗАД» ===
+  updateTopInset();
+  if (tg.onEvent) {
+    tg.onEvent('viewportChanged', updateTopInset);
+    tg.onEvent('safeAreaChanged', updateTopInset);
+    tg.onEvent('contentSafeAreaChanged', updateTopInset);
+  }
+  window.addEventListener('resize', updateTopInset);
+
+  // Кнопка «Назад»
   if (tg.BackButton) {
     tg.BackButton.onClick(() => {
       const openModal = document.querySelector('.modal.open');
@@ -696,7 +629,7 @@ waitForTelegram(() => {
   }
 
   // ============================================================
-  // ХРАНИЛИЩЕ + ОФЛАЙН-ФОЛЛБЭК
+  // ХРАНИЛИЩЕ
   // ============================================================
   const STORE_KEY = 'mood_button_v8';
   const OLD_KEY = 'mood_button_v7';
@@ -724,18 +657,13 @@ waitForTelegram(() => {
   let store = defaultStore();
 
   function loadStore(callback) {
-    // Проверка офлайна
     if (!navigator.onLine) {
       document.body.innerHTML = `
-        <div style="
-          position: fixed; inset: 0; display: grid; place-items: center;
-          background: #0a0a14; color: #f5f5f7; text-align: center; padding: 24px;
-          font-family: system-ui, -apple-system, sans-serif;
-        ">
+        <div style="position:fixed;inset:0;display:grid;place-items:center;background:#0a0a14;color:#f5f5f7;text-align:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;">
           <div>
-            <div style="font-size: 64px; margin-bottom: 16px;">📡</div>
-            <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Нет интернета</div>
-            <div style="font-size: 14px; opacity: .6;">Подключись и попробуй снова</div>
+            <div style="font-size:64px;margin-bottom:16px;">📡</div>
+            <div style="font-size:18px;font-weight:600;margin-bottom:8px;">Нет интернета</div>
+            <div style="font-size:14px;opacity:.6;">Подключись и попробуй снова</div>
           </div>
         </div>
       `;
@@ -747,32 +675,19 @@ waitForTelegram(() => {
         if (err || !value) {
           tg.CloudStorage.getItem(OLD_KEY, (err2, oldValue) => {
             if (oldValue) {
-              try {
-                store = { ...defaultStore(), ...JSON.parse(oldValue) };
-                saveStore();
-              } catch (e) { store = defaultStore(); }
+              try { store = { ...defaultStore(), ...JSON.parse(oldValue) }; saveStore(); } catch (e) { store = defaultStore(); }
             } else {
-              // Фоллбэк на localStorage
-              try {
-                const raw = localStorage.getItem(STORE_KEY);
-                if (raw) store = { ...defaultStore(), ...JSON.parse(raw) };
-              } catch (e) {}
+              try { const raw = localStorage.getItem(STORE_KEY); if (raw) store = { ...defaultStore(), ...JSON.parse(raw) }; } catch (e) {}
             }
             callback();
           });
         } else {
-          try {
-            store = { ...defaultStore(), ...JSON.parse(value) };
-            try { localStorage.setItem(STORE_KEY, value); } catch (e) {}
-          } catch (e) { store = defaultStore(); }
+          try { store = { ...defaultStore(), ...JSON.parse(value) }; try { localStorage.setItem(STORE_KEY, value); } catch (e) {} } catch (e) { store = defaultStore(); }
           callback();
         }
       });
     } else {
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (raw) store = { ...defaultStore(), ...JSON.parse(raw) };
-      } catch (e) {}
+      try { const raw = localStorage.getItem(STORE_KEY); if (raw) store = { ...defaultStore(), ...JSON.parse(raw) }; } catch (e) {}
       callback();
     }
   }
@@ -780,32 +695,19 @@ waitForTelegram(() => {
   function saveStore() {
     const json = JSON.stringify(store);
     if (tg.CloudStorage) {
-      try {
-        tg.CloudStorage.setItem(STORE_KEY, json, (err) => {
-          if (err) console.error('CloudStorage save error', err);
-        });
-      } catch (e) {}
+      try { tg.CloudStorage.setItem(STORE_KEY, json, () => {}); } catch (e) {}
     }
     try { localStorage.setItem(STORE_KEY, json); } catch (e) {}
   }
 
-  // ============================================================
-  // ЗАПРЕТ МАСШТАБИРОВАНИЯ
-  // ============================================================
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('gesturechange', e => e.preventDefault());
   document.addEventListener('gestureend', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
-  document.addEventListener('touchmove', e => {
-    if (e.touches.length > 1) e.preventDefault();
-  }, { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
-  // ============================================================
-  // КОНТЕНТ — 300 ФРАЗ
-  // ============================================================
-  const SIGNATURE  = " И помни: тутутутутуруру.";
+  const SIGNATURE = " И помни: тутутутутуруру.";
   const SCHOOL_SIG = " Не забывай о шк шк шк шк школа, пропеееееллер.";
-
   function withSig(t) { return t + SIGNATURE; }
   function withSchool(t) { return t + SCHOOL_SIG; }
 
@@ -1122,20 +1024,17 @@ waitForTelegram(() => {
     "Спокойной ночи. До завтра."
   ];
 
-  // ============================================================
-  // ФАЗА ЛУНЫ
-  // ============================================================
   const SYNODIC = 29.530588853;
   const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
   const PHASES = [
-    { name: 'новолуние',          icon: '🌑', fraction: 0.00 },
-    { name: 'растущий серп',      icon: '🌒', fraction: 0.125 },
-    { name: 'первая четверть',    icon: '🌓', fraction: 0.25 },
-    { name: 'растущая луна',      icon: '🌔', fraction: 0.375 },
-    { name: 'полнолуние',         icon: '🌕', fraction: 0.50 },
-    { name: 'убывающая луна',     icon: '🌖', fraction: 0.625 },
+    { name: 'новолуние', icon: '🌑', fraction: 0.00 },
+    { name: 'растущий серп', icon: '🌒', fraction: 0.125 },
+    { name: 'первая четверть', icon: '🌓', fraction: 0.25 },
+    { name: 'растущая луна', icon: '🌔', fraction: 0.375 },
+    { name: 'полнолуние', icon: '🌕', fraction: 0.50 },
+    { name: 'убывающая луна', icon: '🌖', fraction: 0.625 },
     { name: 'последняя четверть', icon: '🌗', fraction: 0.75 },
-    { name: 'убывающий серп',     icon: '🌘', fraction: 0.875 }
+    { name: 'убывающий серп', icon: '🌘', fraction: 0.875 }
   ];
 
   function getMoon() {
@@ -1146,52 +1045,36 @@ waitForTelegram(() => {
     return { ...PHASES[index], rawFraction: fraction, index };
   }
 
-  // ============================================================
-  // УТИЛИТЫ ДАТ
-  // ============================================================
   function todayStr() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
-
   function dayDiff(a, b) {
     const da = new Date(a + 'T00:00:00');
     const db = new Date(b + 'T00:00:00');
     return Math.round((db - da) / 86400000);
   }
-
   function monthKey() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
   }
 
-  // ============================================================
-  // СЛОТЫ ВРЕМЕНИ
-  // ============================================================
   function getSlot() {
     const now = new Date();
-    const h = now.getHours();
-    const m = now.getMinutes();
-    const totalMin = h * 60 + m;
-
+    const totalMin = now.getHours() * 60 + now.getMinutes();
     if (totalMin >= 6 * 60 && totalMin < 10 * 60 + 30) return 'morning';
     if (totalMin >= 10 * 60 + 30 && totalMin < 18 * 60) return 'day';
     if (totalMin >= 18 * 60 && totalMin < 22 * 60) return 'evening';
     return 'night';
   }
-
   function getSlotPhrases(slot) {
     if (slot === 'morning') return morning;
-    if (slot === 'day')     return day;
+    if (slot === 'day') return day;
     if (slot === 'evening') return evening;
     return night;
   }
 
-  // ============================================================
-  // ДНЕВНОЙ ПУЛ
-  // ============================================================
   const DAILY_LIMIT = 30;
-
   function shuffle(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -1205,7 +1088,6 @@ waitForTelegram(() => {
     const today = todayStr();
     const slot = getSlot();
     const key = `${today}_${slot}`;
-
     if (store.dayPoolKey !== key || !store.dayPool || store.dayPool.length === 0) {
       const pool = getSlotPhrases(slot);
       const shuffled = shuffle(pool);
@@ -1236,32 +1118,24 @@ waitForTelegram(() => {
     return phrase;
   }
 
-  // ============================================================
-  // СЕРИЯ + ВОССТАНОВЛЕНИЯ
-  // ============================================================
   const MAX_RESTORES = 3;
-
   function getRestoresUsed() {
     const mk = monthKey();
     return store.restoresUsed[mk] || 0;
   }
-
   function getRestoresLeft() {
     return Math.max(0, MAX_RESTORES - getRestoresUsed());
   }
-
   function useRestore() {
     const mk = monthKey();
     store.restoresUsed[mk] = (store.restoresUsed[mk] || 0) + 1;
     saveStore();
     updateRestoresDisplay();
   }
-
   function updateRestoresDisplay() {
     const el = document.getElementById('restoresLeft');
     if (el) el.textContent = `· ${getRestoresLeft()} восст.`;
   }
-
   function updateStreakBadge() {
     const el = document.getElementById('streakNum');
     if (el) el.textContent = store.streak;
@@ -1269,11 +1143,7 @@ waitForTelegram(() => {
     updateProgress();
   }
 
-  // ============================================================
-  // ПРОГРЕСС-БАР
-  // ============================================================
   const REWARD_MILESTONES = [3, 7, 10, 30, 100];
-
   function getNextReward() {
     const s = store.streak;
     for (const m of REWARD_MILESTONES) {
@@ -1281,33 +1151,25 @@ waitForTelegram(() => {
     }
     return null;
   }
-
   function updateProgress() {
     const textEl = document.getElementById('progressText');
     const fillEl = document.getElementById('progressFill');
     if (!textEl || !fillEl) return;
-
     const s = store.streak;
     const next = getNextReward();
-
     if (!next) {
       textEl.textContent = 'Все награды получены 🏆';
       fillEl.style.width = '100%';
       return;
     }
-
     const prev = REWARD_MILESTONES.filter(m => m <= s).pop() || 0;
     const total = next - prev;
     const done = s - prev;
     const pct = Math.max(0, Math.min(100, (done / total) * 100));
-
     textEl.textContent = `До награды: ${next - s} дн.`;
     fillEl.style.width = pct + '%';
   }
 
-  // ============================================================
-  // НАГРАДА
-  // ============================================================
   function getRewardName() {
     return Math.random() < 0.5 ? 'Машка, ты просто лучшая' : 'Лепёшка, ты просто лучшая';
   }
@@ -1320,7 +1182,6 @@ waitForTelegram(() => {
     const iconEl = document.getElementById('rewardIcon');
 
     nameEl.textContent = getRewardName();
-
     const icons = { 3: '🥉', 7: '🥈', 10: '🥇', 30: '🏆', 100: '👑' };
     iconEl.textContent = icons[milestone] || '🏆';
 
@@ -1332,7 +1193,6 @@ waitForTelegram(() => {
       100: 'Сто дней подряд'
     };
     titleEl.textContent = titles[milestone] || 'Награда';
-
     streakEl.textContent = `Серия ${milestone} ${pluralDays(milestone)}`;
 
     modal.classList.add('open');
@@ -1351,24 +1211,18 @@ waitForTelegram(() => {
   });
 
   function pluralDays(n) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
+    const mod10 = n % 10, mod100 = n % 100;
     if (mod10 === 1 && mod100 !== 11) return 'день';
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
     return 'дней';
   }
-
   function pluralLeft(n) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
+    const mod10 = n % 10, mod100 = n % 100;
     if (mod10 === 1 && mod100 !== 11) return 'восстановление';
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'восстановления';
     return 'восстановлений';
   }
 
-  // ============================================================
-  // ПРОВЕРКА СЕРИИ
-  // ============================================================
   function handleStreakOnOpen() {
     const today = todayStr();
     const last = store.lastOpenDate;
@@ -1393,7 +1247,6 @@ waitForTelegram(() => {
     }
 
     const diff = dayDiff(last, today);
-
     if (diff === 1) {
       store.streak += 1;
       store.lastOpenDate = today;
@@ -1413,15 +1266,10 @@ waitForTelegram(() => {
           reward = store.streak;
         }
       }
-
       return { showRestore: false, reward };
     }
 
-    return {
-      showRestore: true,
-      missed: diff - 1,
-      prevStreak: store.streak
-    };
+    return { showRestore: true, missed: diff - 1, prevStreak: store.streak };
   }
 
   function applyRestore() {
@@ -1447,21 +1295,18 @@ waitForTelegram(() => {
     checkAchievements();
   }
 
-  // ============================================================
-  // ДОСТИЖЕНИЯ
-  // ============================================================
   const ACHIEVEMENTS = [
-    { id: 'streak3',   icon: '🔥', name: 'Серия 3',   desc: '3 дня подряд',        check: () => store.streak >= 3 },
-    { id: 'streak7',   icon: '🔥', name: 'Серия 7',   desc: '7 дней подряд',        check: () => store.streak >= 7 },
-    { id: 'streak10',  icon: '🔥', name: 'Машка-лепёшка: серия 10', desc: '10 дней подряд', check: () => store.streak >= 10 },
-    { id: 'streak30',  icon: '🔥', name: 'Серия 30',  desc: '30 дней подряд',       check: () => store.streak >= 30 },
+    { id: 'streak3', icon: '🔥', name: 'Серия 3', desc: '3 дня подряд', check: () => store.streak >= 3 },
+    { id: 'streak7', icon: '🔥', name: 'Серия 7', desc: '7 дней подряд', check: () => store.streak >= 7 },
+    { id: 'streak10', icon: '🔥', name: 'Машка-лепёшка: серия 10', desc: '10 дней подряд', check: () => store.streak >= 10 },
+    { id: 'streak30', icon: '🔥', name: 'Серия 30', desc: '30 дней подряд', check: () => store.streak >= 30 },
     { id: 'streak100', icon: '🔥', name: 'Машка-лепёшка: серия 100', desc: '100 дней подряд', check: () => store.streak >= 100 },
-    { id: 'opens10',   icon: '👆', name: '10 открытий',  desc: 'Открыла 10 раз',    check: () => store.totalOpens >= 10 },
-    { id: 'opens50',   icon: '👆', name: '50 открытий',  desc: 'Открыла 50 раз',    check: () => store.totalOpens >= 50 },
-    { id: 'opens100',  icon: '👆', name: '100 открытий', desc: 'Открыла 100 раз',   check: () => store.totalOpens >= 100 },
-    { id: 'opens500',  icon: '👆', name: '500 открытий', desc: 'Открыла 500 раз',   check: () => store.totalOpens >= 500 },
-    { id: 'fullmoon',  icon: '🌕', name: 'Полнолуние',   desc: 'Открыла в полнолуние', check: () => getMoon().name === 'полнолуние' },
-    { id: 'fav',       icon: '❤️', name: 'Избранное',    desc: 'Добавила в избранное', check: () => Object.keys(store.favorites || {}).length > 0 }
+    { id: 'opens10', icon: '👆', name: '10 открытий', desc: 'Открыла 10 раз', check: () => store.totalOpens >= 10 },
+    { id: 'opens50', icon: '👆', name: '50 открытий', desc: 'Открыла 50 раз', check: () => store.totalOpens >= 50 },
+    { id: 'opens100', icon: '👆', name: '100 открытий', desc: 'Открыла 100 раз', check: () => store.totalOpens >= 100 },
+    { id: 'opens500', icon: '👆', name: '500 открытий', desc: 'Открыла 500 раз', check: () => store.totalOpens >= 500 },
+    { id: 'fullmoon', icon: '🌕', name: 'Полнолуние', desc: 'Открыла в полнолуние', check: () => getMoon().name === 'полнолуние' },
+    { id: 'fav', icon: '❤️', name: 'Избранное', desc: 'Добавила в избранное', check: () => Object.keys(store.favorites || {}).length > 0 }
   ];
 
   function checkAchievements() {
@@ -1488,11 +1333,7 @@ waitForTelegram(() => {
     `).join('');
   }
 
-  // ============================================================
-  // ИЗБРАННОЕ
-  // ============================================================
   let currentPhrase = null;
-
   function updateFavBtn() {
     const btn = document.getElementById('favBtn');
     if (!btn) return;
@@ -1502,7 +1343,6 @@ waitForTelegram(() => {
     btn.classList.toggle('active', !!isFav);
     btn.textContent = isFav ? '❤️' : '🤍';
   }
-
   function toggleFav() {
     if (!currentPhrase) return;
     const today = todayStr();
@@ -1516,57 +1356,41 @@ waitForTelegram(() => {
     checkAchievements();
   }
 
-  // ============================================================
-  // КАЛЕНДАРЬ
-  // ============================================================
   let calYear, calMonth;
-
   function renderCalendar() {
     const grid = document.getElementById('calGrid');
     const monthEl = document.getElementById('calMonth');
     const favEl = document.getElementById('calFav');
     if (!grid) return;
-
     const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
     monthEl.textContent = `${monthNames[calMonth]} ${calYear}`;
 
     const firstDay = new Date(calYear, calMonth, 1).getDay();
     const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
     const startOffset = (firstDay + 6) % 7;
-
     const today = todayStr();
     const opened = new Set(store.openedDates || []);
 
     let html = '';
     ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(d => html += `<div class="cal-dow">${d}</div>`);
     for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty"></div>`;
-
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const isOpened = opened.has(dateStr);
       const isToday = dateStr === today;
       html += `<div class="cal-day ${isOpened ? 'opened' : ''} ${isToday ? 'today' : ''}" data-date="${dateStr}">${d}</div>`;
     }
-
     grid.innerHTML = html;
-
     grid.querySelectorAll('.cal-day[data-date]').forEach(el => {
       el.addEventListener('click', () => {
         const date = el.dataset.date;
         const favs = store.favorites[date] || [];
-        if (favs.length === 0) {
-          favEl.innerHTML = `<div class="cal-fav-title">${date}</div><div class="cal-fav-item">В этот день ничего не добавлено в избранное.</div>`;
-        } else {
-          favEl.innerHTML = `<div class="cal-fav-title">${date}</div>` +
-            favs.map(f => `<div class="cal-fav-item">${f}</div>`).join('');
-        }
+        if (favs.length === 0) favEl.innerHTML = `<div class="cal-fav-title">${date}</div><div class="cal-fav-item">В этот день ничего не добавлено в избранное.</div>`;
+        else favEl.innerHTML = `<div class="cal-fav-title">${date}</div>` + favs.map(f => `<div class="cal-fav-item">${f}</div>`).join('');
       });
     });
   }
 
-  // ============================================================
-  // ЗВУК
-  // ============================================================
   let audioCtx = null;
   function ding() {
     try {
@@ -1586,46 +1410,33 @@ waitForTelegram(() => {
     } catch (e) {}
   }
 
-  // ============================================================
-  // ПОКАЗ
-  // ============================================================
-  const contentEl  = document.getElementById('content');
+  const contentEl = document.getElementById('content');
   const moonIconEl = document.getElementById('moonIcon');
   const moonInfoEl = document.getElementById('moonInfo');
-  const againBtn   = document.getElementById('againBtn');
+  const againBtn = document.getElementById('againBtn');
 
   function render() {
     contentEl.style.animation = 'none';
     void contentEl.offsetWidth;
     contentEl.style.animation = '';
-
     const phrase = pickFromPool();
     currentPhrase = phrase;
     contentEl.textContent = phrase;
-
     const moon = getMoon();
     moonIconEl.textContent = moon.icon;
     moonInfoEl.textContent = moon.name;
-
     updateFavBtn();
   }
 
-  // ============================================================
-  // СТАРТ
-  // ============================================================
   const restoreModal = document.getElementById('modalRestore');
-  const restoreText  = document.getElementById('restoreText');
-  const restoreYes   = document.getElementById('restoreYes');
-  const restoreNo    = document.getElementById('restoreNo');
+  const restoreText = document.getElementById('restoreText');
+  const restoreYes = document.getElementById('restoreYes');
+  const restoreNo = document.getElementById('restoreNo');
 
   function startApp() {
     const result = handleStreakOnOpen();
-
     if (result.showRestore) {
-      const missed = result.missed;
-      const prev = result.prevStreak;
-      const left = getRestoresLeft();
-
+      const missed = result.missed, prev = result.prevStreak, left = getRestoresLeft();
       if (left > 0) {
         restoreText.textContent = `Ты пропустила ${missed} ${pluralDays(missed)}. Серия была ${prev} ${pluralDays(prev)}. Восстановить? Осталось ${left} ${pluralLeft(left)} в этом месяце.`;
         restoreModal.classList.add('open');
@@ -1640,64 +1451,34 @@ waitForTelegram(() => {
     } else {
       render();
       updateRestoresDisplay();
-
-      if (result.reward) {
-        setTimeout(() => showReward(result.reward), 600);
-      }
+      if (result.reward) setTimeout(() => showReward(result.reward), 600);
     }
   }
 
-  restoreYes.addEventListener('click', () => {
-    applyRestore();
-    restoreModal.classList.remove('open');
-    render();
-    updateProgress();
-  });
+  restoreYes.addEventListener('click', () => { applyRestore(); restoreModal.classList.remove('open'); render(); updateProgress(); });
+  restoreNo.addEventListener('click', () => { applyNoRestore(); restoreModal.classList.remove('open'); render(); updateProgress(); });
 
-  restoreNo.addEventListener('click', () => {
-    applyNoRestore();
-    restoreModal.classList.remove('open');
-    render();
-    updateProgress();
-  });
-
-  // ============================================================
-  // КНОПКА С КУЛДАУНОМ
-  // ============================================================
   let busy = false;
   const COOLDOWN_MS = 600;
-
   againBtn.addEventListener('click', () => {
     if (busy) return;
     busy = true;
     againBtn.disabled = true;
-
     render();
     ding();
     burstConfetti(againBtn);
     if (navigator.vibrate) navigator.vibrate(8);
-
-    setTimeout(() => {
-      busy = false;
-      againBtn.disabled = false;
-    }, COOLDOWN_MS);
+    setTimeout(() => { busy = false; againBtn.disabled = false; }, COOLDOWN_MS);
   });
 
-  // ============================================================
-  // ВКЛАДКИ
-  // ============================================================
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
       const name = tab.dataset.tab;
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
-
-      if (name === 'ach') {
-        renderAchievements();
-        document.getElementById('modalAch').classList.add('open');
-      } else if (name === 'cal') {
+      if (name === 'ach') { renderAchievements(); document.getElementById('modalAch').classList.add('open'); }
+      else if (name === 'cal') {
         const now = new Date();
-        calYear = now.getFullYear();
-        calMonth = now.getMonth();
+        calYear = now.getFullYear(); calMonth = now.getMonth();
         renderCalendar();
         document.getElementById('modalCal').classList.add('open');
       }
@@ -1706,8 +1487,7 @@ waitForTelegram(() => {
 
   document.querySelectorAll('.modal-close').forEach(btn => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.close;
-      document.getElementById(id).classList.remove('open');
+      document.getElementById(btn.dataset.close).classList.remove('open');
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'main'));
     });
   });
@@ -1721,30 +1501,20 @@ waitForTelegram(() => {
     });
   });
 
-  // ============================================================
-  // СЕРДЕЧКО
-  // ============================================================
   document.getElementById('favBtn').addEventListener('click', toggleFav);
 
-  // ============================================================
-  // ЗВЁЗДЫ + ТУМАННОСТИ + ЛУНА
-  // ============================================================
   const starsCanvas = document.getElementById('stars');
   const sctx = starsCanvas.getContext('2d');
-  let stars = [];
-  let nebulas = [];
-  let starPointer = { nx: 0, ny: 0 };
+  let stars = [], nebulas = [], starPointer = { nx: 0, ny: 0 };
 
   function resizeStars() {
-    starsCanvas.width  = window.innerWidth  * devicePixelRatio;
+    starsCanvas.width = window.innerWidth * devicePixelRatio;
     starsCanvas.height = window.innerHeight * devicePixelRatio;
-    starsCanvas.style.width  = window.innerWidth  + 'px';
+    starsCanvas.style.width = window.innerWidth + 'px';
     starsCanvas.style.height = window.innerHeight + 'px';
     sctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    initStars();
-    initNebulas();
+    initStars(); initNebulas();
   }
-
   function initStars() {
     const count = Math.floor((window.innerWidth * window.innerHeight) / 6000);
     stars = Array.from({ length: count }, () => ({
@@ -1757,12 +1527,11 @@ waitForTelegram(() => {
       depth: Math.random() * 0.6 + 0.4
     }));
   }
-
   function initNebulas() {
     nebulas = [
-      { x: window.innerWidth * 0.2, y: window.innerHeight * 0.3, r: 320, color: '120,80,255', vx:  0.05, vy:  0.02, alpha: 0.10 },
-      { x: window.innerWidth * 0.8, y: window.innerHeight * 0.6, r: 380, color: '80,140,255', vx: -0.04, vy:  0.03, alpha: 0.08 },
-      { x: window.innerWidth * 0.5, y: window.innerHeight * 0.8, r: 300, color: '255,90,120', vx:  0.03, vy: -0.02, alpha: 0.07 }
+      { x: window.innerWidth * 0.2, y: window.innerHeight * 0.3, r: 320, color: '120,80,255', vx: 0.05, vy: 0.02, alpha: 0.10 },
+      { x: window.innerWidth * 0.8, y: window.innerHeight * 0.6, r: 380, color: '80,140,255', vx: -0.04, vy: 0.03, alpha: 0.08 },
+      { x: window.innerWidth * 0.5, y: window.innerHeight * 0.8, r: 300, color: '255,90,120', vx: 0.03, vy: -0.02, alpha: 0.07 }
     ];
   }
 
@@ -1773,111 +1542,79 @@ waitForTelegram(() => {
     halo.addColorStop(0, `rgba(255,250,220,${haloAlpha})`);
     halo.addColorStop(1, 'rgba(255,250,220,0)');
     ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r * 2.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 2.2, 0, Math.PI * 2); ctx.fill();
 
     const moonGrad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
     moonGrad.addColorStop(0, '#fffbe8');
     moonGrad.addColorStop(0.6, '#e8e2c8');
     moonGrad.addColorStop(1, '#b8b39a');
     ctx.fillStyle = moonGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
 
     const shadowOffset = Math.cos(moon.rawFraction * Math.PI * 2) * r * 2;
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.clip();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
     ctx.fillStyle = 'rgba(10,10,20,0.92)';
-    ctx.beginPath();
-    ctx.arc(cx + shadowOffset, cy, r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + shadowOffset, cy, r, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
     ctx.fillStyle = 'rgba(150,140,110,0.30)';
-    ctx.beginPath();
-    ctx.arc(cx - r * 0.25, cy - r * 0.25, r * 0.10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx + r * 0.20, cy + r * 0.15, r * 0.14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx - r * 0.10, cy + r * 0.35, r * 0.08, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - r * 0.25, cy - r * 0.25, r * 0.10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + r * 0.20, cy + r * 0.15, r * 0.14, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - r * 0.10, cy + r * 0.35, r * 0.08, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
   function drawStars() {
     sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
     for (const n of nebulas) {
-      n.x += n.vx;
-      n.y += n.vy;
+      n.x += n.vx; n.y += n.vy;
       if (n.x < -n.r) n.x = window.innerWidth + n.r;
       if (n.x > window.innerWidth + n.r) n.x = -n.r;
       if (n.y < -n.r) n.y = window.innerHeight + n.r;
       if (n.y > window.innerHeight + n.r) n.y = -n.r;
-
       const g = sctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
       g.addColorStop(0, `rgba(${n.color},${n.alpha})`);
       g.addColorStop(1, `rgba(${n.color},0)`);
       sctx.fillStyle = g;
-      sctx.beginPath();
-      sctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      sctx.fill();
+      sctx.beginPath(); sctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); sctx.fill();
     }
-
     for (const s of stars) {
       s.phase += s.speed;
       const twinkle = 0.5 + 0.5 * Math.sin(s.phase);
       const alpha = s.baseAlpha * (0.4 + 0.6 * twinkle);
       const px = s.x + starPointer.nx * 14 * s.depth;
       const py = s.y + starPointer.ny * 14 * s.depth;
-      sctx.beginPath();
-      sctx.arc(px, py, s.r, 0, Math.PI * 2);
-      sctx.fillStyle = `rgba(255,255,255,${alpha})`;
-      sctx.fill();
+      sctx.beginPath(); sctx.arc(px, py, s.r, 0, Math.PI * 2);
+      sctx.fillStyle = `rgba(255,255,255,${alpha})`; sctx.fill();
       if (s.r > 1.2) {
-        sctx.beginPath();
-        sctx.arc(px, py, s.r * 3, 0, Math.PI * 2);
-        sctx.fillStyle = `rgba(180,200,255,${alpha * 0.15})`;
-        sctx.fill();
+        sctx.beginPath(); sctx.arc(px, py, s.r * 3, 0, Math.PI * 2);
+        sctx.fillStyle = `rgba(180,200,255,${alpha * 0.15})`; sctx.fill();
       }
     }
-
     const moon = getMoon();
     const moonR = Math.min(window.innerWidth, window.innerHeight) * 0.09;
     const moonX = window.innerWidth - moonR * 1.8 + starPointer.nx * 18;
     const moonY = moonR * 1.8 + 70 + starPointer.ny * 18;
     drawMoon(sctx, moonX, moonY, moonR, moon);
-
     requestAnimationFrame(drawStars);
   }
-
   window.addEventListener('resize', resizeStars);
-  resizeStars();
-  drawStars();
+  resizeStars(); drawStars();
 
-  // ============================================================
-  // СНЕГОПАД
-  // ============================================================
   const canvas = document.getElementById('snow');
   const ctx = canvas.getContext('2d');
   let flakes = [];
   let pointer = { x: -999, y: -999, active: false };
 
   function resize() {
-    canvas.width  = window.innerWidth  * devicePixelRatio;
+    canvas.width = window.innerWidth * devicePixelRatio;
     canvas.height = window.innerHeight * devicePixelRatio;
-    canvas.style.width  = window.innerWidth  + 'px';
+    canvas.style.width = window.innerWidth + 'px';
     canvas.style.height = window.innerHeight + 'px';
     ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
     initFlakes();
   }
-
   function initFlakes() {
     const count = Math.floor(window.innerWidth / 12);
     flakes = Array.from({ length: count }, () => ({
@@ -1891,13 +1628,11 @@ waitForTelegram(() => {
       vx: 0, vy: 0
     }));
   }
-
   function drawSnow() {
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     for (const f of flakes) {
       if (pointer.active) {
-        const dx = f.x - pointer.x;
-        const dy = f.y - pointer.y;
+        const dx = f.x - pointer.x, dy = f.y - pointer.y;
         const dist = Math.sqrt(dx*dx + dy*dy);
         if (dist < 90 && dist > 0.1) {
           const force = (90 - dist) / 90 * 0.9;
@@ -1905,41 +1640,28 @@ waitForTelegram(() => {
           f.vy += (dy / dist) * force;
         }
       }
-      f.vx *= 0.92;
-      f.vy *= 0.92;
+      f.vx *= 0.92; f.vy *= 0.92;
       f.y += f.speedY + f.vy;
       f.drift += 0.01;
       f.x += f.speedX + Math.sin(f.drift) * 0.3 + f.vx;
-      if (f.y > window.innerHeight + 5) {
-        f.y = -5;
-        f.x = Math.random() * window.innerWidth;
-        f.vx = f.vy = 0;
-      }
+      if (f.y > window.innerHeight + 5) { f.y = -5; f.x = Math.random() * window.innerWidth; f.vx = f.vy = 0; }
       if (f.x > window.innerWidth + 5) f.x = -5;
       if (f.x < -5) f.x = window.innerWidth + 5;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${f.alpha})`; ctx.fill();
     }
     requestAnimationFrame(drawSnow);
   }
-
   window.addEventListener('resize', resize);
-  resize();
-  drawSnow();
+  resize(); drawSnow();
 
-  // ============================================================
-  // КОМЕТЫ
-  // ============================================================
   const cometsCanvas = document.getElementById('comets');
   const cctx2 = cometsCanvas.getContext('2d');
   let comets = [];
-
   function resizeComets() {
-    cometsCanvas.width  = window.innerWidth  * devicePixelRatio;
+    cometsCanvas.width = window.innerWidth * devicePixelRatio;
     cometsCanvas.height = window.innerHeight * devicePixelRatio;
-    cometsCanvas.style.width  = window.innerWidth  + 'px';
+    cometsCanvas.style.width = window.innerWidth + 'px';
     cometsCanvas.style.height = window.innerHeight + 'px';
     cctx2.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   }
@@ -1952,63 +1674,36 @@ waitForTelegram(() => {
     const angle = Math.PI * 0.75 + (Math.random() - 0.5) * 0.3;
     const speed = Math.random() * 4 + 6;
     const length = Math.random() * 80 + 120;
-    const life = 1;
-    comets.push({
-      x: startX, y: startY,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      length, life
-    });
+    comets.push({ x: startX, y: startY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, length, life: 1 });
   }
-
   function drawComets() {
     cctx2.clearRect(0, 0, window.innerWidth, window.innerHeight);
     for (const c of comets) {
-      c.x += c.vx;
-      c.y += c.vy;
-      c.life -= 0.008;
+      c.x += c.vx; c.y += c.vy; c.life -= 0.008;
       const tailX = c.x - c.vx * (c.length / 8);
       const tailY = c.y - c.vy * (c.length / 8);
       const grad = cctx2.createLinearGradient(c.x, c.y, tailX, tailY);
       grad.addColorStop(0, `rgba(255,255,255,${Math.max(0, c.life)})`);
       grad.addColorStop(0.3, `rgba(200,220,255,${Math.max(0, c.life * 0.6)})`);
       grad.addColorStop(1, 'rgba(200,220,255,0)');
-      cctx2.strokeStyle = grad;
-      cctx2.lineWidth = 2;
-      cctx2.lineCap = 'round';
-      cctx2.beginPath();
-      cctx2.moveTo(c.x, c.y);
-      cctx2.lineTo(tailX, tailY);
-      cctx2.stroke();
-      cctx2.beginPath();
-      cctx2.arc(c.x, c.y, 2, 0, Math.PI * 2);
-      cctx2.fillStyle = `rgba(255,255,255,${Math.max(0, c.life)})`;
-      cctx2.fill();
+      cctx2.strokeStyle = grad; cctx2.lineWidth = 2; cctx2.lineCap = 'round';
+      cctx2.beginPath(); cctx2.moveTo(c.x, c.y); cctx2.lineTo(tailX, tailY); cctx2.stroke();
+      cctx2.beginPath(); cctx2.arc(c.x, c.y, 2, 0, Math.PI * 2);
+      cctx2.fillStyle = `rgba(255,255,255,${Math.max(0, c.life)})`; cctx2.fill();
     }
     comets = comets.filter(c => c.life > 0 && c.x > -200 && c.y < window.innerHeight + 200);
     requestAnimationFrame(drawComets);
   }
-
   function scheduleComet() {
     const delay = Math.random() * 7000 + 8000;
-    setTimeout(() => {
-      spawnComet();
-      scheduleComet();
-    }, delay);
+    setTimeout(() => { spawnComet(); scheduleComet(); }, delay);
   }
+  drawComets(); scheduleComet();
 
-  drawComets();
-  scheduleComet();
-
-  // ============================================================
-  // СЧЁТЧИК ДО НГ
-  // ============================================================
   function updateCountdown() {
     const now = new Date();
-    const year = now.getFullYear();
-    const nextNewYear = new Date(year + 1, 0, 1, 0, 0, 0);
+    const nextNewYear = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
     const diff = nextNewYear - now;
-
     if (diff <= 0) {
       document.getElementById('cdDays').textContent = '0';
       document.getElementById('cdHours').textContent = '00';
@@ -2016,32 +1711,24 @@ waitForTelegram(() => {
       document.getElementById('cdSecs').textContent = '00';
       return;
     }
-
     const days = Math.floor(diff / 86400000);
     const hours = Math.floor((diff % 86400000) / 3600000);
     const mins = Math.floor((diff % 3600000) / 60000);
     const secs = Math.floor((diff % 60000) / 1000);
-
     document.getElementById('cdDays').textContent = days;
     document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
     document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
     document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
   }
+  updateCountdown(); setInterval(updateCountdown, 1000);
 
-  updateCountdown();
-  setInterval(updateCountdown, 1000);
-
-  // ============================================================
-  // КОНФЕТТИ
-  // ============================================================
   const confettiCanvas = document.getElementById('confetti');
   const cctx = confettiCanvas.getContext('2d');
   let confetti = [];
-
   function resizeConfetti() {
-    confettiCanvas.width  = window.innerWidth  * devicePixelRatio;
+    confettiCanvas.width = window.innerWidth * devicePixelRatio;
     confettiCanvas.height = window.innerHeight * devicePixelRatio;
-    confettiCanvas.style.width  = window.innerWidth  + 'px';
+    confettiCanvas.style.width = window.innerWidth + 'px';
     confettiCanvas.style.height = window.innerHeight + 'px';
     cctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   }
@@ -2049,15 +1736,11 @@ waitForTelegram(() => {
   resizeConfetti();
 
   const CONFETTI_COLORS = ['#ff5a5a','#ffd24a','#4aff7a','#4ab8ff','#b04aff','#ffffff'];
-
   function burstConfetti(el) {
     if (confetti.length > 200) return;
     const rect = el.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    burstConfettiAt(cx, cy, 36);
+    burstConfettiAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 36);
   }
-
   function burstConfettiAt(cx, cy, count) {
     if (confetti.length > 400) return;
     for (let i = 0; i < count; i++) {
@@ -2075,20 +1758,13 @@ waitForTelegram(() => {
       });
     }
   }
-
   function drawConfetti() {
     cctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     confetti = confetti.filter(p => p.life > 0);
     for (const p of confetti) {
-      p.vy += 0.25;
-      p.vx *= 0.98;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vr;
-      p.life -= 0.012;
-      cctx.save();
-      cctx.translate(p.x, p.y);
-      cctx.rotate(p.rot);
+      p.vy += 0.25; p.vx *= 0.98; p.x += p.vx; p.y += p.vy;
+      p.rot += p.vr; p.life -= 0.012;
+      cctx.save(); cctx.translate(p.x, p.y); cctx.rotate(p.rot);
       cctx.globalAlpha = Math.max(0, p.life);
       cctx.fillStyle = p.color;
       cctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 1.6);
@@ -2098,60 +1774,35 @@ waitForTelegram(() => {
   }
   drawConfetti();
 
-  // ============================================================
-  // ПАРАЛЛАКС
-  // ============================================================
-  const bgEl      = document.getElementById('bg');
+  const bgEl = document.getElementById('bg');
   const garlandEl = document.getElementById('garland');
-  const glowEl    = document.getElementById('glow');
+  const glowEl = document.getElementById('glow');
 
   function setPointer(x, y) {
     pointer.x = x; pointer.y = y; pointer.active = true;
-    glowEl.style.left = x + 'px';
-    glowEl.style.top  = y + 'px';
+    glowEl.style.left = x + 'px'; glowEl.style.top = y + 'px';
     glowEl.style.opacity = '1';
-    const nx = (x / window.innerWidth  - 0.5) * 2;
+    const nx = (x / window.innerWidth - 0.5) * 2;
     const ny = (y / window.innerHeight - 0.5) * 2;
-    bgEl.style.transform      = `translate(${nx * -10}px, ${ny * -10}px)`;
+    bgEl.style.transform = `translate(${nx * -10}px, ${ny * -10}px)`;
     garlandEl.style.transform = `translate(${nx * 6}px, 0)`;
-    starPointer.nx = nx;
-    starPointer.ny = ny;
+    starPointer.nx = nx; starPointer.ny = ny;
   }
-
   window.addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
-  window.addEventListener('mouseleave', () => {
-    pointer.active = false;
-    glowEl.style.opacity = '0';
-  });
-  window.addEventListener('touchmove', e => {
-    const t = e.touches[0];
-    setPointer(t.clientX, t.clientY);
-  }, { passive: true });
-  window.addEventListener('touchstart', e => {
-    const t = e.touches[0];
-    setPointer(t.clientX, t.clientY);
-  }, { passive: true });
-  window.addEventListener('touchend', () => {
-    pointer.active = false;
-    glowEl.style.opacity = '0';
-  });
+  window.addEventListener('mouseleave', () => { pointer.active = false; glowEl.style.opacity = '0'; });
+  window.addEventListener('touchmove', e => { const t = e.touches[0]; setPointer(t.clientX, t.clientY); }, { passive: true });
+  window.addEventListener('touchstart', e => { const t = e.touches[0]; setPointer(t.clientX, t.clientY); }, { passive: true });
+  window.addEventListener('touchend', () => { pointer.active = false; glowEl.style.opacity = '0'; });
   window.addEventListener('deviceorientation', e => {
     if (e.gamma == null) return;
     const nx = Math.max(-1, Math.min(1, e.gamma / 30));
-    const ny = Math.max(-1, Math.min(1, e.beta  / 30));
-    bgEl.style.transform      = `translate(${nx * -10}px, ${ny * -10}px)`;
+    const ny = Math.max(-1, Math.min(1, e.beta / 30));
+    bgEl.style.transform = `translate(${nx * -10}px, ${ny * -10}px)`;
     garlandEl.style.transform = `translate(${nx * 6}px, 0)`;
-    starPointer.nx = nx;
-    starPointer.ny = ny;
+    starPointer.nx = nx; starPointer.ny = ny;
   });
 
-  // ============================================================
-  // ЗАГРУЗКА И СТАРТ
-  // ============================================================
-  loadStore(() => {
-    startApp();
-  });
-
+  loadStore(() => { startApp(); });
 });
 </script>
 </body>
