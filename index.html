@@ -652,13 +652,37 @@ function waitForTelegram(callback) {
 waitForTelegram(() => {
   const tg = window.Telegram.WebApp;
 
-  // Разворачиваем на весь экран
-  if (tg.expand) tg.expand();
+  // === ЗАЩИТА: ТОЛЬКО С МЕТКИ ===
+  const SECRET_START = 'lepeshka2026';
+  const startParam = tg.initDataUnsafe?.start_param;
 
-  // Отключаем вертикальные свайпы
+  if (startParam !== SECRET_START) {
+    document.body.innerHTML = `
+      <div style="
+        position: fixed; inset: 0; display: grid; place-items: center;
+        background: #0a0a14; color: #f5f5f7; text-align: center; padding: 24px;
+        font-family: system-ui, -apple-system, sans-serif;
+      ">
+        <div>
+          <div style="font-size: 64px; margin-bottom: 16px;">🎄</div>
+          <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Поднеси брелок</div>
+          <div style="font-size: 14px; opacity: .6;">Просто коснись брелока телефоном</div>
+        </div>
+      </div>
+    `;
+    throw new Error('No NFC start_param');
+  }
+
+  // === ПОЛНОЭКРАННЫЙ РЕЖИМ ===
+  if (tg.expand) tg.expand();
+  if (tg.requestFullscreen && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+    try { tg.requestFullscreen(); } catch (e) {}
+  }
+  if (tg.setHeaderColor) tg.setHeaderColor('#0a0a14');
+  if (tg.setBackgroundColor) tg.setBackgroundColor('#0a0a14');
   if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
 
-  // Обработка кнопки «Назад»
+  // === КНОПКА «НАЗАД» ===
   if (tg.BackButton) {
     tg.BackButton.onClick(() => {
       const openModal = document.querySelector('.modal.open');
@@ -672,7 +696,7 @@ waitForTelegram(() => {
   }
 
   // ============================================================
-  // ХРАНИЛИЩЕ: CloudStorage (синхронизация)
+  // ХРАНИЛИЩЕ + ОФЛАЙН-ФОЛЛБЭК
   // ============================================================
   const STORE_KEY = 'mood_button_v8';
   const OLD_KEY = 'mood_button_v7';
@@ -699,35 +723,70 @@ waitForTelegram(() => {
 
   let store = defaultStore();
 
-  function loadStoreFromCloud(callback) {
-    tg.CloudStorage.getItem(STORE_KEY, (err, value) => {
-      if (err || !value) {
-        tg.CloudStorage.getItem(OLD_KEY, (err2, oldValue) => {
-          if (oldValue) {
-            try {
-              store = { ...defaultStore(), ...JSON.parse(oldValue) };
-              saveStoreToCloud();
-            } catch (e) { store = defaultStore(); }
-          }
+  function loadStore(callback) {
+    // Проверка офлайна
+    if (!navigator.onLine) {
+      document.body.innerHTML = `
+        <div style="
+          position: fixed; inset: 0; display: grid; place-items: center;
+          background: #0a0a14; color: #f5f5f7; text-align: center; padding: 24px;
+          font-family: system-ui, -apple-system, sans-serif;
+        ">
+          <div>
+            <div style="font-size: 64px; margin-bottom: 16px;">📡</div>
+            <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Нет интернета</div>
+            <div style="font-size: 14px; opacity: .6;">Подключись и попробуй снова</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (tg.CloudStorage) {
+      tg.CloudStorage.getItem(STORE_KEY, (err, value) => {
+        if (err || !value) {
+          tg.CloudStorage.getItem(OLD_KEY, (err2, oldValue) => {
+            if (oldValue) {
+              try {
+                store = { ...defaultStore(), ...JSON.parse(oldValue) };
+                saveStore();
+              } catch (e) { store = defaultStore(); }
+            } else {
+              // Фоллбэк на localStorage
+              try {
+                const raw = localStorage.getItem(STORE_KEY);
+                if (raw) store = { ...defaultStore(), ...JSON.parse(raw) };
+              } catch (e) {}
+            }
+            callback();
+          });
+        } else {
+          try {
+            store = { ...defaultStore(), ...JSON.parse(value) };
+            try { localStorage.setItem(STORE_KEY, value); } catch (e) {}
+          } catch (e) { store = defaultStore(); }
           callback();
-        });
-      } else {
-        try {
-          store = { ...defaultStore(), ...JSON.parse(value) };
-        } catch (e) { store = defaultStore(); }
-        callback();
-      }
-    });
+        }
+      });
+    } else {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) store = { ...defaultStore(), ...JSON.parse(raw) };
+      } catch (e) {}
+      callback();
+    }
   }
 
-  function saveStoreToCloud() {
-    try {
-      tg.CloudStorage.setItem(STORE_KEY, JSON.stringify(store), (err) => {
-        if (err) console.error('CloudStorage save error', err);
-      });
-    } catch (e) {
-      console.error('CloudStorage save exception', e);
+  function saveStore() {
+    const json = JSON.stringify(store);
+    if (tg.CloudStorage) {
+      try {
+        tg.CloudStorage.setItem(STORE_KEY, json, (err) => {
+          if (err) console.error('CloudStorage save error', err);
+        });
+      } catch (e) {}
     }
+    try { localStorage.setItem(STORE_KEY, json); } catch (e) {}
   }
 
   // ============================================================
@@ -750,7 +809,6 @@ waitForTelegram(() => {
   function withSig(t) { return t + SIGNATURE; }
   function withSchool(t) { return t + SCHOOL_SIG; }
 
-  // ☀️ Утро — 75
   const morning = [
     "Доброе утро, лепёшка! Сделай пару глотков воды и не спеши сразу врываться в дела.",
     "Сегодня отличный день, чтобы просто быть собой. У тебя всё получится.",
@@ -830,7 +888,6 @@ waitForTelegram(() => {
     "Не забывай про себя. Ты важна."
   ];
 
-  // ⚡️ День — 75
   const day = [
     "Середина дня, лепёшка! Не забудь нормально пообедать, а не просто перехватить кофе.",
     "Оторвись от экрана на пару минут, посмотри в окно и расслабь плечи.",
@@ -910,7 +967,6 @@ waitForTelegram(() => {
     "После обеда можно позволить себе отдохнуть."
   ];
 
-  // 🌆 Вечер — 75
   const evening = [
     "Учебный день позади, лепёшка. Самое время выдохнуть и переключиться на отдых.",
     "Ты сегодня молодец. Даже если сделала не всё из списка — это абсолютно нормально.",
@@ -989,7 +1045,6 @@ waitForTelegram(() => {
     "Лепёшка, вечер — твоё время."
   ];
 
-  // 🌙 Ночь — 75
   const night = [
     "Уже поздно, лепёшка. Откладывай телефон и дай себе как следует выспаться.",
     "Все задачи подождут до завтра. Сейчас твоя главная задача — отдохнуть.",
@@ -1160,7 +1215,7 @@ waitForTelegram(() => {
       store.dayPoolSlot = slot;
       store.dayPoolIndex = 0;
       store.lastPick = null;
-      saveStoreToCloud();
+      saveStore();
     }
   }
 
@@ -1177,7 +1232,7 @@ waitForTelegram(() => {
     }
     store.dayPoolIndex = (idx + 1) % pool.length;
     store.lastPick = phrase;
-    saveStoreToCloud();
+    saveStore();
     return phrase;
   }
 
@@ -1198,7 +1253,7 @@ waitForTelegram(() => {
   function useRestore() {
     const mk = monthKey();
     store.restoresUsed[mk] = (store.restoresUsed[mk] || 0) + 1;
-    saveStoreToCloud();
+    saveStore();
     updateRestoresDisplay();
   }
 
@@ -1323,7 +1378,7 @@ waitForTelegram(() => {
       store.lastOpenDate = today;
       store.totalOpens += 1;
       if (!store.openedDates.includes(today)) store.openedDates.push(today);
-      saveStoreToCloud();
+      saveStore();
       updateStreakBadge();
       checkAchievements();
       return { showRestore: false, reward: null };
@@ -1331,7 +1386,7 @@ waitForTelegram(() => {
 
     if (last === today) {
       store.totalOpens += 1;
-      saveStoreToCloud();
+      saveStore();
       updateStreakBadge();
       checkAchievements();
       return { showRestore: false, reward: null };
@@ -1345,7 +1400,7 @@ waitForTelegram(() => {
       store.totalOpens += 1;
       if (!store.openedDates.includes(today)) store.openedDates.push(today);
       if (store.streak > store.bestStreak) store.bestStreak = store.streak;
-      saveStoreToCloud();
+      saveStore();
       updateStreakBadge();
       checkAchievements();
 
@@ -1354,7 +1409,7 @@ waitForTelegram(() => {
         const key = `streak_${store.streak}`;
         if (!store.rewardsShown.includes(key)) {
           store.rewardsShown.push(key);
-          saveStoreToCloud();
+          saveStore();
           reward = store.streak;
         }
       }
@@ -1376,7 +1431,7 @@ waitForTelegram(() => {
     if (!store.openedDates.includes(today)) store.openedDates.push(today);
     if (store.streak > store.bestStreak) store.bestStreak = store.streak;
     useRestore();
-    saveStoreToCloud();
+    saveStore();
     updateStreakBadge();
     checkAchievements();
   }
@@ -1387,7 +1442,7 @@ waitForTelegram(() => {
     store.lastOpenDate = today;
     store.totalOpens += 1;
     if (!store.openedDates.includes(today)) store.openedDates.push(today);
-    saveStoreToCloud();
+    saveStore();
     updateStreakBadge();
     checkAchievements();
   }
@@ -1415,7 +1470,7 @@ waitForTelegram(() => {
       if (a.check() && !done.has(a.id)) done.add(a.id);
     }
     store.achievements = [...done];
-    saveStoreToCloud();
+    saveStore();
   }
 
   function renderAchievements() {
@@ -1456,7 +1511,7 @@ waitForTelegram(() => {
     const idx = arr.indexOf(currentPhrase);
     if (idx === -1) arr.push(currentPhrase);
     else arr.splice(idx, 1);
-    saveStoreToCloud();
+    saveStore();
     updateFavBtn();
     checkAchievements();
   }
@@ -2091,9 +2146,9 @@ waitForTelegram(() => {
   });
 
   // ============================================================
-  // ЗАГРУЗКА ИЗ CLOUDSTORAGE
+  // ЗАГРУЗКА И СТАРТ
   // ============================================================
-  loadStoreFromCloud(() => {
+  loadStore(() => {
     startApp();
   });
 
