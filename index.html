@@ -53,7 +53,7 @@
     left: 0;
     right: 0;
     z-index: 6;
-    padding: calc(env(safe-area-inset-top, 0px) + 84px) 12px 0 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 78px) 12px 0 12px;
     pointer-events: none;
     display: flex;
     justify-content: center;
@@ -62,25 +62,17 @@
   .top-shell {
     width: 100%;
     max-width: 420px;
-    background: rgba(16, 16, 30, .62);
+    background: rgba(16, 16, 30, .64);
     border: 1px solid rgba(255,255,255,.12);
     border-radius: 20px;
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 8px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
-    padding: 10px 12px 11px;
+    padding: 9px 11px 10px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     pointer-events: auto;
-  }
-
-  .top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 28px;
   }
 
   .streak-badge {
@@ -96,12 +88,9 @@
     letter-spacing: .02em;
     color: #ffd24a;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 48%;
-    flex-shrink: 0;
+    align-self: flex-start;
   }
-  .streak-badge .fire { font-size: 13px; flex-shrink: 0; }
+  .streak-badge .fire { font-size: 13px; }
   .streak-badge .num { font-variant-numeric: tabular-nums; }
   .streak-badge .restores {
     font-size: 10px; opacity: .65; margin-left: 2px; font-weight: 500;
@@ -109,31 +98,27 @@
 
   .tabs {
     display: flex;
-    gap: 4px;
+    gap: 3px;
     background: rgba(255,255,255,.06);
     border: 1px solid rgba(255,255,255,.10);
     border-radius: 999px;
     padding: 3px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    flex-shrink: 1;
-    min-width: 0;
+    width: 100%;
   }
-  .tabs::-webkit-scrollbar { display: none; }
   .tab {
+    flex: 1;
     background: transparent;
     border: none;
     color: rgba(245,245,247,.65);
     font: inherit;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 500;
-    padding: 5px 9px;
+    padding: 6px 4px;
     border-radius: 999px;
     cursor: pointer;
     touch-action: manipulation;
     white-space: nowrap;
-    flex-shrink: 0;
+    text-align: center;
     transition: background .2s ease, color .2s ease;
   }
   .tab.active {
@@ -177,15 +162,15 @@
 
   /* ===== ЁЛКА ===== */
   .tree-shadow {
-    position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
     width: min(220px, 50vw); height: 16px;
     background: radial-gradient(ellipse at center, rgba(0,0,0,.5) 0%, transparent 70%);
     z-index: 1; pointer-events: none; filter: blur(5px);
   }
 
   .tree-wrap {
-    position: fixed; bottom: 54px; left: 50%; transform: translateX(-50%);
-    width: min(170px, 40vw); z-index: 1; pointer-events: none;
+    position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%);
+    width: min(160px, 38vw); z-index: 1; pointer-events: none;
     filter: drop-shadow(0 0 24px rgba(80,120,255,.18));
   }
 
@@ -249,49 +234,54 @@
   /* ===== ЦЕНТР ===== */
   .stage {
     position: relative; z-index: 4; height: 100%;
-    display: grid; place-items: center;
-    padding: 190px 20px 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 150px 20px 180px;
   }
 
-  .card { max-width: 460px; width: 100%; text-align: center; position: relative; padding: 8px 4px; }
+  .card { max-width: 460px; width: 100%; text-align: center; position: relative; }
 
   #content {
-    font-size: clamp(20px, 4.6vw, 28px); font-weight: 600; line-height: 1.4;
-    letter-spacing: -.01em; min-height: 3.2em;
+    font-size: clamp(20px, 4.6vw, 27px); font-weight: 600; line-height: 1.4;
+    letter-spacing: -.01em; min-height: 3em;
     animation: rise .7s cubic-bezier(.2,.8,.2,1) both;
     text-wrap: balance;
   }
 
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* ===== ПАРА «ЛУНА + КНОПКА» ===== */
+  /* ===== ПАРА «ЛУНА — КНОПКА» ПО БОКАМ ===== */
   .actions-row {
-    margin-top: 26px;
+    margin-top: 22px;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
+    width: 100%;
+    padding: 0 4px;
   }
 
   .moon {
-    font-size: 12px; letter-spacing: .08em;
-    text-transform: uppercase; opacity: .6;
+    font-size: 11px; letter-spacing: .08em;
+    text-transform: uppercase; opacity: .62;
     display: inline-flex; align-items: center; gap: 7px;
     white-space: nowrap;
   }
-  .moon .icon { font-size: 17px; opacity: .9; }
+  .moon .icon { font-size: 16px; opacity: .9; }
 
   .again {
     background: rgba(255,255,255,.10);
     border: 1px solid rgba(255,255,255,.18);
     color: #f5f5f7;
     font: inherit; font-size: 14px; font-weight: 500;
-    padding: 11px 24px; border-radius: 999px; cursor: pointer;
+    padding: 11px 22px; border-radius: 999px; cursor: pointer;
     transition: transform .15s ease, background .2s ease, opacity .2s ease, box-shadow .2s ease;
     backdrop-filter: blur(6px); position: relative; z-index: 5;
     touch-action: manipulation;
     box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    white-space: nowrap;
   }
   .again:hover:not(:disabled)  { background: rgba(255,255,255,.16); }
   .again:active:not(:disabled) { transform: scale(.96); }
@@ -300,7 +290,7 @@
 
   /* ===== КАУНТДАУН ===== */
   .countdown {
-    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
     z-index: 3; display: inline-flex; align-items: center; gap: 7px;
     padding: 9px 16px; border-radius: 999px;
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
@@ -316,7 +306,7 @@
 
   /* ===== ИЗБРАННОЕ ===== */
   .fav-btn {
-    position: fixed; bottom: 70px; right: 16px;
+    position: fixed; bottom: 72px; right: 14px;
     z-index: 5; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
     color: #f5f5f7; width: 42px; height: 42px; border-radius: 50%;
     cursor: pointer; font-size: 18px; backdrop-filter: blur(8px);
@@ -436,30 +426,30 @@
 
   /* ===== АДАПТИВ ===== */
   @media (max-height: 640px) {
-    .top-ui { padding-top: calc(env(safe-area-inset-top, 0px) + 70px); }
-    .stage { padding-top: 170px; padding-bottom: 130px; }
-    .actions-row { margin-top: 18px; }
+    .top-ui { padding-top: calc(env(safe-area-inset-top, 0px) + 68px); }
+    .stage { padding: 132px 20px 160px; }
+    .actions-row { margin-top: 16px; }
     .countdown { bottom: 10px; padding: 8px 14px; font-size: 11px; gap: 6px; }
     .countdown .num { font-size: 13px; }
-    .fav-btn { bottom: 60px; }
-    .tree-wrap { bottom: 46px; width: min(150px, 36vw); }
+    .fav-btn { bottom: 62px; }
+    .tree-wrap { bottom: 64px; width: min(140px, 34vw); }
   }
 
   @media (max-width: 420px) {
     .countdown { gap: 5px; padding: 8px 12px; font-size: 10px; }
     .countdown .num { font-size: 12px; min-width: 1.4em; }
     .ach-grid { grid-template-columns: 1fr; }
-    .tabs { max-width: 62%; }
   }
 
   @media (max-width: 380px) {
     .top-shell { padding: 8px 10px 9px; border-radius: 18px; }
     .streak-badge { font-size: 11px; padding: 4px 9px; }
     .streak-badge .restores { display: none; }
-    .tab { font-size: 9px; padding: 4px 8px; }
+    .tab { font-size: 9.5px; padding: 5px 2px; }
     .progress-text { font-size: 8px; }
     .actions-row { gap: 8px; }
-    .again { font-size: 13px; padding: 10px 20px; }
+    .again { font-size: 13px; padding: 10px 18px; }
+    .moon { font-size: 10px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -482,19 +472,17 @@
 <!-- ШАПКА -->
 <div class="top-ui">
   <div class="top-shell">
-    <div class="top-row">
-      <div class="streak-badge" id="streakBadge" aria-hidden="true">
-        <span class="fire">🔥</span>
-        <span class="num" id="streakNum">0</span>
-        <span>дн.</span>
-        <span class="restores" id="restoresLeft"></span>
-      </div>
+    <div class="streak-badge" id="streakBadge" aria-hidden="true">
+      <span class="fire">🔥</span>
+      <span class="num" id="streakNum">0</span>
+      <span>дн.</span>
+      <span class="restores" id="restoresLeft"></span>
+    </div>
 
-      <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="main" role="tab">Главная</button>
-        <button class="tab" data-tab="ach" role="tab">Достижения</button>
-        <button class="tab" data-tab="cal" role="tab">Календарь</button>
-      </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="main" role="tab">Главная</button>
+      <button class="tab" data-tab="ach" role="tab">Достижения</button>
+      <button class="tab" data-tab="cal" role="tab">Календарь</button>
     </div>
 
     <div class="progress-row">
@@ -1681,7 +1669,7 @@ waitForTelegram(() => {
     const moon = getMoon();
     const moonR = Math.min(window.innerWidth, window.innerHeight) * 0.085;
     const moonX = window.innerWidth - moonR * 1.9 + starPointer.nx * 18;
-    const moonY = moonR * 2.3 + 98 + starPointer.ny * 18;
+    const moonY = moonR * 2.3 + 146 + starPointer.ny * 18;
     drawMoon(sctx, moonX, moonY, moonR, moon);
     requestAnimationFrame(drawStars);
   }
