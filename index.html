@@ -163,7 +163,7 @@
     transition: width .6s cubic-bezier(.2,.8,.2,1);
   }
 
-  /* ===== ЁЛКА (ФОН + ПАРАЛЛАКС) ===== */
+  /* ===== ЁЛКА (ФОН + ПАРАЛЛАКС, СИНХРОН С ЛУНОЙ) ===== */
   .tree-shadow {
     position: fixed; bottom: 64px; left: 50%;
     transform: translateX(-50%);
@@ -1939,12 +1939,12 @@ waitForTelegram(() => {
     garlandEl.style.transform = `translate(${nx * 6}px, 0)`;
     starPointer.nx = nx; starPointer.ny = ny;
 
-    // Параллакс ёлки: как луна, но чуть мягче + тень отдельно
+    // Синхрон с луной: те же 18px по X и 18px по Y, что у луны
     if (treeWrapEl) {
-      treeWrapEl.style.transform = `translateX(-50%) translate(${nx * -14}px, ${ny * -6}px)`;
+      treeWrapEl.style.transform = `translateX(-50%) translate(${nx * -18}px, ${ny * -18}px)`;
     }
     if (treeShadowEl) {
-      treeShadowEl.style.transform = `translateX(-50%) translate(${nx * -10}px, 0)`;
+      treeShadowEl.style.transform = `translateX(-50%) translate(${nx * -18}px, 0)`;
     }
   }
   window.addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
@@ -1960,10 +1960,10 @@ waitForTelegram(() => {
     garlandEl.style.transform = `translate(${nx * 6}px, 0)`;
     starPointer.nx = nx; starPointer.ny = ny;
     if (treeWrapEl) {
-      treeWrapEl.style.transform = `translateX(-50%) translate(${nx * -14}px, ${ny * -6}px)`;
+      treeWrapEl.style.transform = `translateX(-50%) translate(${nx * -18}px, ${ny * -18}px)`;
     }
     if (treeShadowEl) {
-      treeShadowEl.style.transform = `translateX(-50%) translate(${nx * -10}px, 0)`;
+      treeShadowEl.style.transform = `translateX(-50%) translate(${nx * -18}px, 0)`;
     }
   });
 
