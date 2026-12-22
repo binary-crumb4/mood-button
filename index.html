@@ -163,21 +163,26 @@
     transition: width .6s cubic-bezier(.2,.8,.2,1);
   }
 
-  /* ===== ЁЛКА (СТРОГО ФОН, ПОД КАНВАСАМИ) ===== */
+  /* ===== ЁЛКА (ФОН + ПАРАЛЛАКС) ===== */
   .tree-shadow {
-    position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 64px; left: 50%;
+    transform: translateX(-50%);
     width: min(220px, 50vw); height: 16px;
     background: radial-gradient(ellipse at center, rgba(0,0,0,.5) 0%, transparent 70%);
     z-index: 0; pointer-events: none; filter: blur(5px);
+    transition: transform .2s ease-out;
+    will-change: transform;
   }
 
   .tree-wrap {
-    position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 74px; left: 50%;
+    transform: translateX(-50%);
     width: min(160px, 38vw); z-index: 0; pointer-events: none;
+    transition: transform .2s ease-out;
+    will-change: transform;
   }
 
-  .tree { width: 100%; height: auto; display: block; transform-origin: 50% 100%; animation: treeSway 6s ease-in-out infinite; }
-  @keyframes treeSway { 0%,100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+  .tree { width: 100%; height: auto; display: block; transform-origin: 50% 100%; }
 
   .tree-lights circle { animation: treeBlink 2.4s infinite ease-in-out; }
   .tree-lights circle:nth-child(1)  { animation-delay: 0s; }
@@ -514,9 +519,9 @@
   </div>
 </div>
 
-<div class="tree-shadow"></div>
+<div class="tree-shadow" id="treeShadow"></div>
 
-<div class="tree-wrap" aria-hidden="true">
+<div class="tree-wrap" id="treeWrap" aria-hidden="true">
   <svg class="tree" viewBox="0 0 200 280">
     <defs>
       <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1624,6 +1629,9 @@ waitForTelegram(() => {
   let moonCacheKey = '';
   let moonCacheR = 0;
 
+  const treeWrapEl = document.getElementById('treeWrap');
+  const treeShadowEl = document.getElementById('treeShadow');
+
   function setupCanvas(canvas, c) {
     canvas.width = W * DPR;
     canvas.height = H * DPR;
@@ -1930,6 +1938,14 @@ waitForTelegram(() => {
     bgEl.style.transform = `translate(${nx * -10}px, ${ny * -10}px)`;
     garlandEl.style.transform = `translate(${nx * 6}px, 0)`;
     starPointer.nx = nx; starPointer.ny = ny;
+
+    // Параллакс ёлки: как луна, но чуть мягче + тень отдельно
+    if (treeWrapEl) {
+      treeWrapEl.style.transform = `translateX(-50%) translate(${nx * -14}px, ${ny * -6}px)`;
+    }
+    if (treeShadowEl) {
+      treeShadowEl.style.transform = `translateX(-50%) translate(${nx * -10}px, 0)`;
+    }
   }
   window.addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
   window.addEventListener('mouseleave', () => { pointer.active = false; glowEl.style.opacity = '0'; });
@@ -1943,6 +1959,12 @@ waitForTelegram(() => {
     bgEl.style.transform = `translate(${nx * -10}px, ${ny * -10}px)`;
     garlandEl.style.transform = `translate(${nx * 6}px, 0)`;
     starPointer.nx = nx; starPointer.ny = ny;
+    if (treeWrapEl) {
+      treeWrapEl.style.transform = `translateX(-50%) translate(${nx * -14}px, ${ny * -6}px)`;
+    }
+    if (treeShadowEl) {
+      treeShadowEl.style.transform = `translateX(-50%) translate(${nx * -10}px, 0)`;
+    }
   });
 
   loadStore(() => { startApp(); });
