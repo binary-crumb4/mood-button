@@ -36,7 +36,6 @@
     will-change: transform;
   }
 
-  /* Канвасы — НАД ёлкой (z-index: 1), ёлка — z-index: 0 */
   #stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; touch-action: none; }
   #snow  { position: fixed; inset: 0; z-index: 1; pointer-events: none; touch-action: none; }
   #comets{ position: fixed; inset: 0; z-index: 1; pointer-events: none; touch-action: none; }
@@ -48,7 +47,7 @@
     transition: opacity .3s ease; opacity: 0;
   }
 
-  /* ===== ШАПКА(проверка работает ли гид) ===== */
+  /* ===== ШАПКА ===== */
   .top-ui {
     position: fixed;
     top: 0;
@@ -163,10 +162,10 @@
     transition: width .6s cubic-bezier(.2,.8,.2,1);
   }
 
-  /* ===== ЁЛКА (ФОН + ПАРАЛЛАКС, СИНХРОН С ЛУНОЙ) ===== */
+  /* ===== ЁЛКА: позиционирование через left + margin-left, transform — только для параллакса ===== */
   .tree-shadow {
     position: fixed; bottom: 64px; left: 50%;
-    transform: translateX(-50%);
+    margin-left: calc(min(220px, 50vw) / -2);
     width: min(220px, 50vw); height: 16px;
     background: radial-gradient(ellipse at center, rgba(0,0,0,.5) 0%, transparent 70%);
     z-index: 0; pointer-events: none; filter: blur(5px);
@@ -176,7 +175,7 @@
 
   .tree-wrap {
     position: fixed; bottom: 74px; left: 50%;
-    transform: translateX(-50%);
+    margin-left: calc(min(160px, 38vw) / -2);
     width: min(160px, 38vw); z-index: 0; pointer-events: none;
     transition: transform .25s ease-out;
     will-change: transform;
@@ -1604,7 +1603,7 @@ waitForTelegram(() => {
 
   document.getElementById('favBtn').addEventListener('click', toggleFav);
 
-  /* ===== ОПТИМИЗИРОВАННАЯ ГРАФИКА: ОДИН RAF-ЦИКЛ ===== */
+  /* ===== ОПТИМИЗИРОВАННАЯ ГРАФИКА ===== */
   const DPR = window.devicePixelRatio || 1;
 
   const starsCanvas = document.getElementById('stars');
@@ -1929,23 +1928,26 @@ waitForTelegram(() => {
   const garlandEl = document.getElementById('garland');
   const glowEl = document.getElementById('glow');
 
+  function applyParallax(nx, ny) {
+    starPointer.nx = nx;
+    starPointer.ny = ny;
+    bgEl.style.transform = `translate3d(${nx * -10}px, ${ny * -10}px, 0)`;
+    garlandEl.style.transform = `translate3d(${nx * 6}px, 0, 0)`;
+    if (treeWrapEl) {
+      treeWrapEl.style.transform = `translate3d(${nx * 18}px, ${ny * 18}px, 0)`;
+    }
+    if (treeShadowEl) {
+      treeShadowEl.style.transform = `translate3d(${nx * 18}px, 0, 0)`;
+    }
+  }
+
   function setPointer(x, y) {
     pointer.x = x; pointer.y = y; pointer.active = true;
     glowEl.style.left = x + 'px'; glowEl.style.top = y + 'px';
     glowEl.style.opacity = '1';
     const nx = (x / W - 0.5) * 2;
     const ny = (y / H - 0.5) * 2;
-    bgEl.style.transform = `translate3d(${nx * -10}px, ${ny * -10}px, 0)`;
-    garlandEl.style.transform = `translate3d(${nx * 6}px, 0, 0)`;
-    starPointer.nx = nx; starPointer.ny = ny;
-
-    // Синхрон с луной: те же 18px по X и 18px по Y
-    if (treeWrapEl) {
-      treeWrapEl.style.transform = `translate3d(calc(-50% + ${nx * -18}px), ${ny * -18}px, 0)`;
-    }
-    if (treeShadowEl) {
-      treeShadowEl.style.transform = `translate3d(calc(-50% + ${nx * -18}px), 0, 0)`;
-    }
+    applyParallax(nx, ny);
   }
   window.addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
   window.addEventListener('mouseleave', () => { pointer.active = false; glowEl.style.opacity = '0'; });
@@ -1956,15 +1958,7 @@ waitForTelegram(() => {
     if (e.gamma == null) return;
     const nx = Math.max(-1, Math.min(1, e.gamma / 30));
     const ny = Math.max(-1, Math.min(1, e.beta / 30));
-    bgEl.style.transform = `translate3d(${nx * -10}px, ${ny * -10}px, 0)`;
-    garlandEl.style.transform = `translate3d(${nx * 6}px, 0, 0)`;
-    starPointer.nx = nx; starPointer.ny = ny;
-    if (treeWrapEl) {
-      treeWrapEl.style.transform = `translate3d(calc(-50% + ${nx * -18}px), ${ny * -18}px, 0)`;
-    }
-    if (treeShadowEl) {
-      treeShadowEl.style.transform = `translate3d(calc(-50% + ${nx * -18}px), 0, 0)`;
-    }
+    applyParallax(nx, ny);
   });
 
   loadStore(() => { startApp(); });
