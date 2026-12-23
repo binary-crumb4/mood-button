@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Кнопка настроения</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #0a0a14;
+    color: #f5f5f7;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  .bg {
+    position: fixed;
+    inset: -40px;
+    background:
+      radial-gradient(ellipse at 50% 0%, #1a1a3a 0%, #0a0a14 60%),
+      radial-gradient(ellipse at 80% 100%, #2a1a3a 0%, transparent 50%);
+    z-index: 0;
+    transition: transform .25s ease-out;
+    will-change: transform;
+  }
+
+  /* Канвасы — НАД ёлкой (z-index: 1), ёлка — z-index: 0 */
+  #stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; touch-action: none; }
+  #snow  { position: fixed; inset: 0; z-index: 1; pointer-events: none; touch-action: none; }
+  #comets{ position: fixed; inset: 0; z-index: 1; pointer-events: none; touch-action: none; }
+
+  #glow {
+    position: fixed; width: 320px; height: 320px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(120,150,255,.18) 0%, transparent 70%);
+    pointer-events: none; z-index: 2; transform: translate(-50%, -50%);
+    transition: opacity .3s ease; opacity: 0;
+  }
+
+  /* ===== ШАПКА ===== */
+  .top-ui {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 6;
+    padding: calc(env(safe-area-inset-top, 0px) + 62px) 12px 0 12px;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+  }
+
+  .top-shell {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(16, 16, 30, .64);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    padding: 9px 11px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    pointer-events: auto;
+  }
+
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255,210,74,.10);
+    border: 1px solid rgba(255,210,74,.28);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: #ffd24a;
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+  .streak-badge .fire { font-size: 13px; }
+  .streak-badge .num { font-variant-numeric: tabular-nums; }
+  .streak-badge .restores {
+    font-size: 10px; opacity: .65; margin-left: 2px; font-weight: 500;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 3px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 999px;
+    padding: 3px;
+    width: 100%;
+  }
+  .tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: rgba(245,245,247,.65);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 6px 4px;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+    text-align: center;
+    transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+  }
+  .tab.active {
+    background: rgba(255,210,74,.16);
+    color: #ffd24a;
+    box-shadow: 0 0 10px rgba(255,210,74,.25);
+  }
+  .tab:focus-visible {
+    outline: 2px solid rgba(255,210,74,.6);
+    outline-offset: 2px;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-text {
+    font-size: 9px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: rgba(255,210,74,.8);
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255,210,74,.14);
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.4);
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #ffd24a, #ff9a3a);
+    box-shadow: 0 0 10px rgba(255,210,74,.5);
+    transition: width .6s cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* ===== ЁЛКА (ФОН + ПАРАЛЛАКС, СИНХРОН С ЛУНОЙ) ===== */
+  .tree-shadow {
+    position: fixed; bottom: 64px; left: 50%;
+    transform: translateX(-50%);
+    width: min(220px, 50vw); height: 16px;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,.5) 0%, transparent 70%);
+    z-index: 0; pointer-events: none; filter: blur(5px);
+    transition: transform .25s ease-out;
+    will-change: transform;
+  }
+
+  .tree-wrap {
+    position: fixed; bottom: 74px; left: 50%;
+    transform: translateX(-50%);
+    width: min(160px, 38vw); z-index: 0; pointer-events: none;
+    transition: transform .25s ease-out;
+    will-change: transform;
+  }
+
+  .tree { width: 100%; height: auto; display: block; transform-origin: 50% 100%; }
+
+  .tree-lights circle { animation: treeBlink 2.4s infinite ease-in-out; }
+  .tree-lights circle:nth-child(1)  { animation-delay: 0s; }
+  .tree-lights circle:nth-child(2)  { animation-delay: .2s; }
+  .tree-lights circle:nth-child(3)  { animation-delay: .4s; }
+  .tree-lights circle:nth-child(4)  { animation-delay: .6s; }
+  .tree-lights circle:nth-child(5)  { animation-delay: .8s; }
+  .tree-lights circle:nth-child(6)  { animation-delay: 1.0s; }
+  .tree-lights circle:nth-child(7)  { animation-delay: 1.2s; }
+  .tree-lights circle:nth-child(8)  { animation-delay: 1.4s; }
+  .tree-lights circle:nth-child(9)  { animation-delay: 1.6s; }
+  .tree-lights circle:nth-child(10) { animation-delay: 1.8s; }
+  .tree-lights circle:nth-child(11) { animation-delay: 2.0s; }
+  .tree-lights circle:nth-child(12) { animation-delay: 2.2s; }
+  .tree-lights circle:nth-child(13) { animation-delay: 2.4s; }
+  .tree-lights circle:nth-child(14) { animation-delay: 2.6s; }
+  .tree-lights circle:nth-child(15) { animation-delay: 2.8s; }
+  .tree-lights circle:nth-child(16) { animation-delay: 3.0s; }
+  .tree-lights circle:nth-child(17) { animation-delay: 3.2s; }
+  .tree-lights circle:nth-child(18) { animation-delay: 3.4s; }
+  .tree-lights circle:nth-child(19) { animation-delay: 3.6s; }
+  .tree-lights circle:nth-child(20) { animation-delay: 3.8s; }
+  .tree-lights circle:nth-child(21) { animation-delay: 4.0s; }
+  .tree-lights circle:nth-child(22) { animation-delay: 4.2s; }
+  .tree-lights circle:nth-child(23) { animation-delay: 4.4s; }
+  .tree-lights circle:nth-child(24) { animation-delay: 4.6s; }
+  .tree-lights circle:nth-child(25) { animation-delay: 4.8s; }
+  .tree-lights circle:nth-child(26) { animation-delay: 5.0s; }
+
+  @keyframes treeBlink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+  .tree-star { animation: starPulse 2.8s ease-in-out infinite; transform-origin: 100px 26px; }
+  @keyframes starPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .7; transform: scale(1.12); } }
+
+  /* ===== ГИРЛЯНДА ===== */
+  .garland {
+    position: fixed; top: 0; left: -20px; width: calc(100% + 40px); height: 60px;
+    z-index: 3; pointer-events: none; transition: transform .25s ease-out; will-change: transform;
+  }
+  .garland svg { width: 100%; height: 100%; display: block; }
+
+  .bulb { animation: blink 1.8s infinite ease-in-out; }
+  .bulb:nth-child(1) { animation-delay: 0s; }
+  .bulb:nth-child(2) { animation-delay: .3s; }
+  .bulb:nth-child(3) { animation-delay: .6s; }
+  .bulb:nth-child(4) { animation-delay: .9s; }
+  .bulb:nth-child(5) { animation-delay: 1.2s; }
+  .bulb:nth-child(6) { animation-delay: 1.5s; }
+  .bulb:nth-child(7) { animation-delay: .2s; }
+  .bulb:nth-child(8) { animation-delay: .5s; }
+  .bulb:nth-child(9) { animation-delay: .8s; }
+  .bulb:nth-child(10){ animation-delay: 1.1s; }
+
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+  /* ===== ЦЕНТР ===== */
+  .stage {
+    position: relative; z-index: 4; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 140px 20px 180px;
+  }
+
+  .card { max-width: 460px; width: 100%; text-align: center; position: relative; }
+
+  #content {
+    font-size: clamp(20px, 4.6vw, 27px); font-weight: 600; line-height: 1.4;
+    letter-spacing: -.01em; min-height: 3em;
+    animation: rise .7s cubic-bezier(.2,.8,.2,1) both;
+    text-wrap: balance;
+    text-shadow: 0 2px 12px rgba(0,0,0,.35);
+  }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== ПАРА «ЛУНА — КНОПКА» ===== */
+  .actions-row {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 4px;
+  }
+
+  .moon {
+    font-size: 11px; letter-spacing: .08em;
+    text-transform: uppercase; opacity: .62;
+    display: inline-flex; align-items: center; gap: 7px;
+    white-space: nowrap;
+  }
+  .moon .icon { font-size: 16px; opacity: .9; }
+
+  .again {
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.18);
+    color: #f5f5f7;
+    font: inherit; font-size: 14px; font-weight: 500;
+    padding: 11px 22px; border-radius: 999px; cursor: pointer;
+    transition: transform .15s ease, background .2s ease, opacity .2s ease, box-shadow .2s ease;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    position: relative; z-index: 5;
+    touch-action: manipulation;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
+    white-space: nowrap;
+  }
+  .again:hover:not(:disabled)  { background: rgba(255,255,255,.16); }
+  .again:active:not(:disabled) { transform: scale(.97); }
+  .again:disabled { opacity: .4; cursor: default; transform: none; }
+  .again:focus-visible { outline: 2px solid rgba(255,210,74,.6); outline-offset: 2px; }
+
+  /* ===== КАУНТДАУН ===== */
+  .countdown {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 3; display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 16px; border-radius: 999px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,210,74,.18);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-size: 12px; letter-spacing: .06em;
+    text-transform: uppercase; color: rgba(245,245,247,.85);
+    pointer-events: none; white-space: nowrap;
+    box-shadow: 0 4px 18px rgba(255,210,74,.08), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .countdown .num {
+    font-weight: 700; font-size: 14px; color: #ffd24a; letter-spacing: 0;
+    font-variant-numeric: tabular-nums; min-width: 1.6em; text-align: center; display: inline-block;
+  }
+  .countdown .label { opacity: .7; }
+
+  /* ===== ИЗБРАННОЕ ===== */
+  .fav-btn {
+    position: fixed; bottom: 78px; right: 14px;
+    z-index: 5; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    color: #f5f5f7; width: 40px; height: 40px; border-radius: 50%;
+    cursor: pointer; font-size: 17px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    touch-action: manipulation; transition: transform .15s ease, background .2s ease, border-color .2s ease;
+    box-shadow: 0 4px 14px rgba(0,0,0,.3);
+    display: grid; place-items: center;
+  }
+  .fav-btn:active { transform: scale(.9); }
+  .fav-btn.active { color: #ff5a7a; border-color: rgba(255,90,122,.5); background: rgba(255,90,122,.14); }
+  .fav-btn:focus-visible { outline: 2px solid rgba(255,210,74,.6); outline-offset: 2px; }
+
+  /* ===== МОДАЛКИ ===== */
+  .modal {
+    position: fixed; inset: 0; z-index: 10;
+    display: grid; place-items: center;
+    background: rgba(10,10,20,.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 20px; opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .modal.open { opacity: 1; pointer-events: auto; }
+  .modal.open .modal-panel,
+  .modal.open .restore-panel,
+  .modal.open .reward-panel {
+    animation: modalPop .28s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(10px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-panel {
+    max-width: 520px; width: 100%; max-height: 82vh;
+    background: rgba(20,20,35,.96); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px; padding: 20px; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  }
+
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .modal-title { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  .modal-close {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+    color: #f5f5f7; width: 32px; height: 32px; border-radius: 50%;
+    cursor: pointer; font-size: 16px; touch-action: manipulation;
+    display: grid; place-items: center;
+  }
+  .modal-close:focus-visible { outline: 2px solid rgba(255,210,74,.6); outline-offset: 2px; }
+
+  .restore-panel {
+    max-width: 380px; width: 100%;
+    background: rgba(20,20,35,.96); border: 1px solid rgba(255,210,74,.3);
+    border-radius: 20px; padding: 26px 22px; text-align: center;
+    box-shadow: 0 0 40px rgba(255,210,74,.15), 0 12px 40px rgba(0,0,0,.5);
+    max-height: 88vh; overflow-y: auto;
+  }
+  .restore-icon { font-size: 42px; margin-bottom: 12px; }
+  .restore-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .restore-text { font-size: 14px; opacity: .8; line-height: 1.45; margin-bottom: 20px; }
+  .restore-actions { display: flex; flex-direction: column; gap: 10px; }
+  .restore-btn {
+    padding: 12px 20px; border-radius: 999px; font: inherit; font-size: 14px;
+    font-weight: 600; cursor: pointer; touch-action: manipulation;
+    transition: transform .15s ease, background .2s ease;
+  }
+  .restore-btn.primary { background: rgba(255,210,74,.2); border: 1px solid rgba(255,210,74,.5); color: #ffd24a; }
+  .restore-btn.secondary { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #f5f5f7; }
+  .restore-btn:active:not(:disabled) { transform: scale(.96); }
+  .restore-btn:disabled { opacity: .4; cursor: default; }
+
+  .reward-panel {
+    max-width: 380px; width: 100%;
+    max-height: 88vh; overflow-y: auto;
+    background: linear-gradient(160deg, rgba(40,30,20,.98), rgba(20,20,35,.98));
+    border: 1px solid rgba(255,210,74,.5);
+    border-radius: 24px; padding: 32px 22px 26px; text-align: center;
+    box-shadow: 0 0 60px rgba(255,210,74,.3), 0 0 120px rgba(255,210,74,.15), 0 12px 40px rgba(0,0,0,.5);
+  }
+  .reward-icon { font-size: 54px; margin-bottom: 8px; animation: rewardIconBounce 1s ease-in-out infinite; }
+  @keyframes rewardIconBounce { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.1); } }
+  .reward-title { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,210,74,.8); margin-bottom: 10px; }
+  .reward-name { font-size: 21px; font-weight: 800; line-height: 1.2; color: #ffd24a; margin-bottom: 6px; text-shadow: 0 0 20px rgba(255,210,74,.4); }
+  .reward-streak { font-size: 13px; opacity: .7; margin-bottom: 20px; }
+  .reward-btn {
+    padding: 12px 30px; border-radius: 999px; font: inherit; font-size: 15px;
+    font-weight: 600; cursor: pointer; touch-action: manipulation;
+    background: rgba(255,210,74,.2); border: 1px solid rgba(255,210,74,.5); color: #ffd24a;
+    transition: transform .15s ease, background .2s ease;
+  }
+  .reward-btn:active { transform: scale(.96); }
+  .reward-btn:focus-visible { outline: 2px solid rgba(255,210,74,.6); outline-offset: 2px; }
+
+  .ach-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .ach {
+    padding: 12px; border-radius: 14px;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    display: flex; gap: 10px; align-items: center; opacity: .55;
+  }
+  .ach.done { opacity: 1; border-color: rgba(255,210,74,.35); background: rgba(255,210,74,.07); }
+  .ach-icon { font-size: 22px; flex-shrink: 0; }
+  .ach-name { font-size: 12px; font-weight: 600; line-height: 1.2; }
+  .ach-desc { font-size: 10px; opacity: .7; margin-top: 2px; }
+
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-month { font-size: 14px; font-weight: 600; }
+  .cal-nav { background: rgba(255,255,255,.08); border: none; color: #f5f5f7; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dow { font-size: 10px; opacity: .5; text-align: center; padding: 4px 0; }
+  .cal-day {
+    aspect-ratio: 1; min-height: 34px; border-radius: 10px; background: rgba(255,255,255,.04);
+    border: 1px solid transparent; display: grid; place-items: center;
+    font-size: 12px; cursor: pointer; position: relative; touch-action: manipulation;
+  }
+  .cal-day.empty { background: transparent; cursor: default; }
+  .cal-day.opened { background: rgba(255,210,74,.15); border-color: rgba(255,210,74,.4); }
+  .cal-day.opened::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: #ffd24a; }
+  .cal-day.today { border-color: rgba(120,150,255,.6); }
+  .cal-fav { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.08); }
+  .cal-fav-title { font-size: 12px; opacity: .6; margin-bottom: 8px; }
+  .cal-fav-item { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); font-size: 12px; margin-bottom: 6px; line-height: 1.35; }
+
+  #confetti { position: fixed; inset: 0; z-index: 6; pointer-events: none; touch-action: none; }
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-height: 640px) {
+    .top-ui { padding-top: calc(env(safe-area-inset-top, 0px) + 54px); }
+    .stage { padding: 124px 20px 160px; }
+    .actions-row { margin-top: 14px; gap: 14px; }
+    .countdown { bottom: 10px; padding: 8px 14px; font-size: 11px; gap: 6px; }
+    .countdown .num { font-size: 13px; }
+    .fav-btn { bottom: 62px; }
+    .tree-wrap { bottom: 64px; width: min(140px, 34vw); }
+  }
+
+  @media (max-width: 420px) {
+    .countdown { gap: 5px; padding: 8px 12px; font-size: 10px; }
+    .countdown .num { font-size: 12px; min-width: 1.4em; }
+    .ach-grid { grid-template-columns: 1fr; }
+    .actions-row { max-width: 290px; gap: 14px; }
+  }
+
+  @media (max-width: 380px) {
+    .top-shell { padding: 8px 10px 9px; border-radius: 18px; }
+    .streak-badge { font-size: 11px; padding: 4px 9px; }
+    .streak-badge .restores { display: none; }
+    .tab { font-size: 9.5px; padding: 5px 2px; }
+    .progress-text { font-size: 8px; }
+    .actions-row { max-width: 270px; gap: 12px; }
+    .again { font-size: 13px; padding: 10px 18px; }
+    .moon { font-size: 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" id="bg"></div>
+<canvas id="stars"></canvas>
+<canvas id="snow"></canvas>
+<canvas id="comets"></canvas>
+<div id="glow"></div>
+
+<!-- ШАПКА -->
+<div class="top-ui">
+  <div class="top-shell">
+    <div class="streak-badge" id="streakBadge" aria-hidden="true">
+      <span class="fire">🔥</span>
+      <span class="num" id="streakNum">0</span>
+      <span>дн.</span>
+      <span class="restores" id="restoresLeft"></span>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="main" role="tab">Главная</button>
+      <button class="tab" data-tab="ach" role="tab">Достижения</button>
+      <button class="tab" data-tab="cal" role="tab">Календарь</button>
+    </div>
+
+    <div class="progress-row">
+      <div class="progress-text" id="progressText">До награды: —</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="tree-shadow" id="treeShadow"></div>
+
+<div class="tree-wrap" id="treeWrap" aria-hidden="true">
+  <svg class="tree" viewBox="0 0 200 280">
+    <defs>
+      <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#143a24"/>
+        <stop offset="50%" stop-color="#0e2a1a"/>
+        <stop offset="100%" stop-color="#07160e"/>
+      </linearGradient>
+      <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#2a1a10"/>
+        <stop offset="50%" stop-color="#3a2416"/>
+        <stop offset="100%" stop-color="#1a0f08"/>
+      </linearGradient>
+      <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+        <stop offset="100%" stop-color="#c8d8f0" stop-opacity=".4"/>
+      </linearGradient>
+      <radialGradient id="treeGlow" cx="50%" cy="100%" r="60%">
+        <stop offset="0%" stop-color="#4ab8ff" stop-opacity=".25"/>
+        <stop offset="100%" stop-color="#4ab8ff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fff6c8"/>
+        <stop offset="100%" stop-color="#ffd24a"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="100" cy="260" rx="90" ry="30" fill="url(#treeGlow)"/>
+    <rect x="88" y="238" width="24" height="34" rx="3" fill="url(#trunkGrad)"/>
+    <line x1="94" y1="240" x2="94" y2="270" stroke="#0f0805" stroke-width="1" opacity=".5"/>
+    <line x1="100" y1="240" x2="100" y2="272" stroke="#0f0805" stroke-width="1" opacity=".4"/>
+    <line x1="106" y1="240" x2="106" y2="270" stroke="#0f0805" stroke-width="1" opacity=".5"/>
+    <polygon points="100,170 8,248 192,248" fill="url(#treeGrad)"/>
+    <polygon points="100,170 8,248 192,248" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
+    <polygon points="100,145 18,218 182,218" fill="url(#treeGrad)"/>
+    <polygon points="100,145 18,218 182,218" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
+    <polygon points="100,120 28,188 172,188" fill="url(#treeGrad)"/>
+    <polygon points="100,120 28,188 172,188" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
+    <polygon points="100,95 38,158 162,158" fill="url(#treeGrad)"/>
+    <polygon points="100,95 38,158 162,158" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
+    <polygon points="100,70 48,128 152,128" fill="url(#treeGrad)"/>
+    <polygon points="100,70 48,128 152,128" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
+    <polygon points="100,45 58,98 142,98" fill="url(#treeGrad)"/>
+    <polygon points="100,45 58,98 142,98" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
+    <polygon points="8,248 20,244 30,248 42,243 54,248 66,243 78,248 90,243 102,248 114,243 126,248 138,243 150,248 162,243 174,248 186,243 192,248" fill="url(#snowGrad)" opacity=".85"/>
+    <polygon points="18,218 30,214 42,218 54,213 66,218 78,213 90,218 102,213 114,218 126,213 138,218 150,213 162,218 174,213 182,218" fill="url(#snowGrad)" opacity=".8"/>
+    <polygon points="28,188 40,184 52,188 64,183 76,188 88,183 100,188 112,183 124,188 136,183 148,188 160,183 172,188" fill="url(#snowGrad)" opacity=".75"/>
+    <polygon points="38,158 50,154 62,158 74,153 86,158 98,153 110,158 122,153 134,158 146,153 162,158" fill="url(#snowGrad)" opacity=".7"/>
+    <polygon points="48,128 60,124 72,128 84,123 96,128 108,123 120,128 132,123 152,128" fill="url(#snowGrad)" opacity=".65"/>
+    <polygon points="58,98 70,94 82,98 94,93 106,98 118,93 130,98 142,98" fill="url(#snowGrad)" opacity=".6"/>
+    <g class="tree-lights">
+      <circle cx="100" cy="52"  r="3.2" fill="#ffd24a"/>
+      <circle cx="86"  cy="64"  r="3.2" fill="#ff5a5a"/>
+      <circle cx="114" cy="68"  r="3.2" fill="#4ab8ff"/>
+      <circle cx="74"  cy="86"  r="3.2" fill="#4aff7a"/>
+      <circle cx="100" cy="92"  r="3.2" fill="#b04aff"/>
+      <circle cx="126" cy="90"  r="3.2" fill="#ffd24a"/>
+      <circle cx="66"  cy="114" r="3.2" fill="#ff5a5a"/>
+      <circle cx="92"  cy="120" r="3.2" fill="#4ab8ff"/>
+      <circle cx="118" cy="118" r="3.2" fill="#4aff7a"/>
+      <circle cx="140" cy="122" r="3.2" fill="#ffd24a"/>
+      <circle cx="58"  cy="148" r="3.2" fill="#b04aff"/>
+      <circle cx="84"  cy="154" r="3.2" fill="#ff5a5a"/>
+      <circle cx="112" cy="152" r="3.2" fill="#4ab8ff"/>
+      <circle cx="138" cy="156" r="3.2" fill="#4aff7a"/>
+      <circle cx="52"  cy="182" r="3.2" fill="#ffd24a"/>
+      <circle cx="80"  cy="186" r="3.2" fill="#b04aff"/>
+      <circle cx="108" cy="184" r="3.2" fill="#ff5a5a"/>
+      <circle cx="136" cy="188" r="3.2" fill="#4ab8ff"/>
+      <circle cx="56"  cy="214" r="3.2" fill="#4aff7a"/>
+      <circle cx="86"  cy="218" r="3.2" fill="#ffd24a"/>
+      <circle cx="114" cy="216" r="3.2" fill="#b04aff"/>
+      <circle cx="144" cy="220" r="3.2" fill="#ff5a5a"/>
+      <circle cx="40"  cy="242" r="3.2" fill="#4ab8ff"/>
+      <circle cx="72"  cy="246" r="3.2" fill="#ffd24a"/>
+      <circle cx="100" cy="244" r="3.2" fill="#4aff7a"/>
+      <circle cx="128" cy="246" r="3.2" fill="#b04aff"/>
+      <circle cx="160" cy="242" r="3.2" fill="#ff5a5a"/>
+    </g>
+    <g class="tree-star">
+      <polygon points="100,18 104,32 118,32 107,41 111,55 100,46 89,55 93,41 82,32 96,32" fill="url(#starGrad)" stroke="#ffb84a" stroke-width=".8"/>
+      <circle cx="100" cy="36" r="14" fill="#ffd24a" opacity=".18"/>
+    </g>
+  </svg>
+</div>
+
+<div class="garland" id="garland" aria-hidden="true">
+  <svg viewBox="0 0 1000 60" preserveAspectRatio="none">
+    <path d="M0,10 Q250,50 500,20 T1000,30" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+    <g>
+      <circle class="bulb" cx="80"  cy="28" r="6" fill="#ff5a5a"/>
+      <circle class="bulb" cx="180" cy="34" r="6" fill="#ffd24a"/>
+      <circle class="bulb" cx="280" cy="36" r="6" fill="#4aff7a"/>
+      <circle class="bulb" cx="380" cy="34" r="6" fill="#4ab8ff"/>
+      <circle class="bulb" cx="480" cy="30" r="6" fill="#b04aff"/>
+      <circle class="bulb" cx="580" cy="26" r="6" fill="#ff5a5a"/>
+      <circle class="bulb" cx="680" cy="24" r="6" fill="#ffd24a"/>
+      <circle class="bulb" cx="780" cy="24" r="6" fill="#4aff7a"/>
+      <circle class="bulb" cx="880" cy="26" r="6" fill="#4ab8ff"/>
+      <circle class="bulb" cx="960" cy="28" r="6" fill="#b04aff"/>
+    </g>
+  </svg>
+</div>
+
+<main class="stage">
+  <div class="card">
+    <div id="content">Загрузка...</div>
+    <div class="actions-row">
+      <div class="moon">
+        <span class="icon" id="moonIcon">🌙</span>
+        <span id="moonInfo"></span>
+      </div>
+      <button class="again" id="againBtn">Ещё раз</button>
+    </div>
+  </div>
+</main>
+
+<button class="fav-btn" id="favBtn" aria-label="В избранное">🤍</button>
+
+<div class="countdown" id="countdown" aria-hidden="true">
+  <span class="label">До НГ</span>
+  <span class="num" id="cdDays">—</span>
+  <span class="label">дн.</span>
+  <span class="num" id="cdHours">—</span>
+  <span class="label">ч.</span>
+  <span class="num" id="cdMins">—</span>
+  <span class="label">мин.</span>
+  <span class="num" id="cdSecs">—</span>
+  <span class="label">сек.</span>
+</div>
+
+<div class="modal" id="modalAch">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="modal-title">Достижения</div>
+      <button class="modal-close" data-close="modalAch">✕</button>
+    </div>
+    <div class="ach-grid" id="achGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="modalCal">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="modal-title">Календарь серии</div>
+      <button class="modal-close" data-close="modalCal">✕</button>
+    </div>
+    <div class="cal-head">
+      <button class="cal-nav" id="calPrev">‹</button>
+      <div class="cal-month" id="calMonth">—</div>
+      <button class="cal-nav" id="calNext">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-fav" id="calFav"></div>
+  </div>
+</div>
+
+<div class="modal" id="modalRestore">
+  <div class="restore-panel">
+    <div class="restore-icon">🔥</div>
+    <div class="restore-title">Восстановить серию?</div>
+    <div class="restore-text" id="restoreText">—</div>
+    <div class="restore-actions">
+      <button class="restore-btn primary" id="restoreYes">Восстановить</button>
+      <button class="restore-btn secondary" id="restoreNo">Не сейчас</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalReward">
+  <div class="reward-panel">
+    <div class="reward-icon" id="rewardIcon">🏆</div>
+    <div class="reward-title" id="rewardTitle">Награда</div>
+    <div class="reward-name" id="rewardName">Машка, ты просто лучшая</div>
+    <div class="reward-streak" id="rewardStreak">Серия 3 дня</div>
+    <button class="reward-btn" id="rewardOk">Спасибо!</button>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+function waitForTelegram(cb) {
+  if (window.Telegram && window.Telegram.WebApp) cb();
+  else setTimeout(() => waitForTelegram(cb), 50);
+}
+
+waitForTelegram(() => {
+  const tg = window.Telegram.WebApp;
+
+  const SECRET_START = 'lepeshka2026';
+  const startParam = tg.initDataUnsafe?.start_param;
+  if (startParam !== SECRET_START) {
+    document.body.innerHTML = `
+      <div style="position:fixed;inset:0;display:grid;place-items:center;background:#0a0a14;color:#f5f5f7;text-align:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;">
+        <div>
+          <div style="font-size:64px;margin-bottom:16px;">🎄</div>
+          <div style="font-size:18px;font-weight:600;margin-bottom:8px;">Поднеси брелок</div>
+          <div style="font-size:14px;opacity:.6;">Просто коснись брелока телефоном</div>
+        </div>
+      </div>
+    `;
+    throw new Error('No NFC start_param');
+  }
+
+  if (tg.expand) tg.expand();
+  if (tg.setHeaderColor) tg.setHeaderColor('#0a0a14');
+  if (tg.setBackgroundColor) tg.setBackgroundColor('#0a0a14');
+  if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+
+  if (tg.BackButton) {
+    tg.BackButton.onClick(() => {
+      const openModal = document.querySelector('.modal.open');
+      if (openModal) {
+        openModal.classList.remove('open');
+        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'main'));
+      } else {
+        tg.BackButton.hide();
+      }
+    });
+  }
+
+  const STORE_KEY = 'mood_button_v8';
+  const OLD_KEY = 'mood_button_v7';
+
+  function defaultStore() {
+    return {
+      streak: 0, bestStreak: 0, totalOpens: 0, lastOpenDate: null,
+      openedDates: [], favorites: {}, restoresUsed: {}, achievements: [],
+      dayPool: null, dayPoolKey: null, dayPoolDate: null, dayPoolSlot: null,
+      dayPoolIndex: 0, lastPick: null, rewardsShown: []
+    };
+  }
+
+  let store = defaultStore();
+
+  function loadStore(callback) {
+    if (!navigator.onLine) {
+      document.body.innerHTML = `
+        <div style="position:fixed;inset:0;display:grid;place-items:center;background:#0a0a14;color:#f5f5f7;text-align:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;">
+          <div>
+            <div style="font-size:64px;margin-bottom:16px;">📡</div>
+            <div style="font-size:18px;font-weight:600;margin-bottom:8px;">Нет интернета</div>
+            <div style="font-size:14px;opacity:.6;">Подключись и попробуй снова</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (tg.CloudStorage) {
+      tg.CloudStorage.getItem(STORE_KEY, (err, value) => {
+        if (err || !value) {
+          tg.CloudStorage.getItem(OLD_KEY, (err2, oldValue) => {
+            if (oldValue) {
+              try { store = { ...defaultStore(), ...JSON.parse(oldValue) }; saveStore(); } catch (e) { store = defaultStore(); }
+            } else {
+              try { const raw = localStorage.getItem(STORE_KEY); if (raw) store = { ...defaultStore(), ...JSON.parse(raw) }; } catch (e) {}
+            }
+            callback();
+          });
+        } else {
+          try { store = { ...defaultStore(), ...JSON.parse(value) }; try { localStorage.setItem(STORE_KEY, value); } catch (e) {} } catch (e) { store = defaultStore(); }
+          callback();
+        }
+      });
+    } else {
+      try { const raw = localStorage.getItem(STORE_KEY); if (raw) store = { ...defaultStore(), ...JSON.parse(raw) }; } catch (e) {}
+      callback();
+    }
+  }
+
+  function saveStore() {
+    const json = JSON.stringify(store);
+    if (tg.CloudStorage) {
+      try { tg.CloudStorage.setItem(STORE_KEY, json, () => {}); } catch (e) {}
+    }
+    try { localStorage.setItem(STORE_KEY, json); } catch (e) {}
+  }
+
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('gesturechange', e => e.preventDefault());
+  document.addEventListener('gestureend', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+  const SIGNATURE = " И помни: тутутутутуруру.";
+  const SCHOOL_SIG = " Не забывай о шк шк шк шк школа, пропеееееллер.";
+  function withSig(t) { return t + SIGNATURE; }
+  function withSchool(t) { return t + SCHOOL_SIG; }
+
+  const morning = [
+    "Доброе утро, лепёшка! Сделай пару глотков воды и не спеши сразу врываться в дела.",
+    "Сегодня отличный день, чтобы просто быть собой. У тебя всё получится.",
+    "Потянись, улыбнись своему отражению и зарядись хорошим настроением на день.",
+    "Сегодня тебя ждёт приятная мелочь, лепёшка.",
+    "Жди хороших новостей после обеда.",
+    withSig("Доброе утро. Сегодня всё будет хорошо. Правда-правда."),
+    withSchool("Утро — время подвига. Или время поспать ещё пять минут. Решай сама."),
+    "Лепёшка, вставай. Знания сами себя не получат.",
+    "Утро. Кофе. Ты. Всё под контролем.",
+    "Сегодня можно начать с чего-то маленького. Главное — начать.",
+    "Просыпайся, лепёшка. Мир уже приготовил тебе что-то хорошее.",
+    "Пусть сегодняшний день будет чуть лучше вчерашнего.",
+    "Не забывай завтракать. Это не совет, это стратегия.",
+    "Сегодня отличный день, чтобы сказать «нет» тому, что не нравится.",
+    "Утро — это новая попытка всё сделать хорошо.",
+    "Лепёшка, ты уже молодец, что проснулась. Дальше — легче.",
+    "Сегодня будет день, о котором приятно вспомнить.",
+    "Пусть первые 10 минут дня зададут хороший тон остальным.",
+    "Потянись. Вдохни. Выдохни. Ты готова.",
+    "Сегодня тот самый день, когда всё может пойти хорошо.",
+    "Не спеши. Утро — время для мягкого старта.",
+    "Лепёшка, сегодня всё получится. Даже если не сразу.",
+    "Пусть сегодняшнее утро будет добрым, а день — спокойным.",
+    "Открой окно. Впусти немного света. Он тебе пригодится.",
+    "Сегодня ты можешь всё. Но сначала — завтрак.",
+    "Улыбнись. Хотя бы себе в зеркало. Это работает.",
+    "Новый день — новая возможность. Даже если вчера было не очень.",
+    "Лепёшка, сегодня ты справишься. Я в тебя верю.",
+    "Пусть этот день принесёт что-то неожиданно хорошее.",
+    "Утро — лучшее время, чтобы настроиться на хорошее.",
+    "Сегодня всё будет хорошо. Даже если не сразу.",
+    "Доброе утро. Мир не так плох, как кажется спросонья.",
+    "Лепёшка, вставай. Ты не можешь пропустить такой день.",
+    "Сегодня — день маленьких радостей.",
+    "Пусть утро будет нежным, а день — продуктивным.",
+    "Не забудь улыбнуться. Хотя бы один раз. Для себя.",
+    "Утро доброе, лепёшка. Дальше — как получится, но с хорошим настроем.",
+    "Сегодня можно позволить себе быть чуть добрее к себе.",
+    "Пусть этот день будет тихим и приятным.",
+    "Лепёшка, ты уже сделала первый шаг — проснулась. Остальное — детали.",
+    "Сегодня всё будет так, как надо. Даже если не сразу.",
+    "Утро — время для хороших мыслей. Начни с одной.",
+    "Доброе утро. Пусть день будет лучше, чем ты ожидаешь.",
+    "Сегодня — день, когда можно ничего не доказывать.",
+    "Лепёшка, не торопись. День длинный, всё успеешь.",
+    "Пусть сегодняшнее утро будет спокойным, а день — ясным.",
+    "Начни день с улыбки. Дальше — по инерции.",
+    "Сегодня хороший день, чтобы сделать что-то для себя.",
+    "Утро доброе. Пусть всё сложится.",
+    "Лепёшка, сегодня ты можешь больше, чем думаешь.",
+    "Пусть этот день будет полон маленьких приятностей.",
+    "Сегодня — день, чтобы просто быть.",
+    "Доброе утро. Ты справишься. Я знаю.",
+    "Не забывай дышать. Вдох-выдох. Ты здесь.",
+    "Сегодня всё будет хорошо. Даже если не верится.",
+    "Лепёшка, вставай. Тебя ждёт хороший день.",
+    "Пусть утро будет мягким, как плед.",
+    "Сегодня — день, чтобы начать что-то новое.",
+    "Утро доброе. Пусть всё будет так, как ты хочешь.",
+    "Сегодня можно всё. Даже ничего не делать.",
+    "Лепёшка, ты лучшая. Помни это.",
+    "Пусть этот день принесёт тебе улыбку.",
+    "Сегодня — день хороших новостей.",
+    "Доброе утро. Всё будет хорошо. Правда.",
+    "Не спеши. У тебя есть время.",
+    "Сегодня — день, чтобы быть собой.",
+    "Лепёшка, сегодня всё получится. Даже если не сразу.",
+    "Пусть день будет добрым к тебе.",
+    "Сегодня — день маленьких побед.",
+    "Утро доброе. Ты молодец. Правда.",
+    "Сегодня — день, чтобы просто жить.",
+    "Лепёшка, вставай. Мир ждёт.",
+    "Пусть этот день будет лучше вчерашнего.",
+    "Сегодня — день, чтобы улыбнуться.",
+    "Доброе утро. Всё будет хорошо.",
+    "Не забывай про себя. Ты важна."
+  ];
+
+  const day = [
+    "Середина дня, лепёшка! Не забудь нормально пообедать, а не просто перехватить кофе.",
+    "Оторвись от экрана на пару минут, посмотри в окно и расслабь плечи.",
+    "Ты уже сделала больше, чем кажется. Продолжай в своём темпе.",
+    "После обеда время замедляется — не спеши, у тебя всё получится.",
+    "Полдень — идеальное время для маленькой радости. Например, для шоколадки.",
+    "Если день пошёл не так — у тебя ещё есть вторая половина, лепёшка.",
+    withSig("Сделай перерыв. Ты заслужила."),
+    withSig("После обеда всё становится чуть лучше. Проверено."),
+    "После обеда самое время для подвига. Или для сна. Решай сама.",
+    withSchool("Пара не волк, в лес не убежит. Но лучше сходи."),
+    "Лепёшка, ты уже сделала больше, чем кажется.",
+    "Середина дня — время выдохнуть и посмотреть, что уже сделано.",
+    "Не забывай про обед. Это не просто еда, это ритуал.",
+    "После обеда можно позволить себе маленькую паузу.",
+    "Ты справляешься лучше, чем думаешь.",
+    "Полдень — время для маленькой радости.",
+    "Если день идёт не так — у тебя ещё есть вторая половина.",
+    "Оторвись от экрана. Посмотри в окно. Вдохни.",
+    "Лепёшка, ты молодец. Продолжай в своём темпе.",
+    "После обеда всё становится чуть лучше.",
+    "Сделай перерыв. Ты заслужила.",
+    "Середина дня — это не финиш, это экватор.",
+    "Ты уже сделала больше, чем кажется. Правда.",
+    "После обеда — время для подвига или для сна.",
+    "Лепёшка, не забывай про воду.",
+    "Если устала — отдохни. Это не слабость.",
+    "Полдень — время для маленькой радости.",
+    "Ты справишься. Даже если не сразу.",
+    "После обеда можно всё. Или ничего. Решай сама.",
+    "Лепёшка, ты уже молодец. Продолжай.",
+    "Середина дня — время для паузы.",
+    "Оторвись от экрана. Хотя бы на минуту.",
+    "Ты уже сделала больше, чем кажется.",
+    "После обеда время замедляется. Не спеши.",
+    "Лепёшка, ты справишься. Я верю.",
+    "Полдень — идеальное время для шоколадки.",
+    "Если день пошёл не так — у тебя есть вторая половина.",
+    "Сделай перерыв. Ты заслужила.",
+    "После обеда всё становится чуть лучше.",
+    "Лепёшка, не забывай про себя.",
+    "Ты уже сделала больше, чем кажется.",
+    "Середина дня — время для маленькой паузы.",
+    "Оторвись от экрана. Посмотри в окно.",
+    "После обеда можно позволить себе отдохнуть.",
+    "Лепёшка, ты молодец. Продолжай.",
+    "Полдень — время для маленькой радости.",
+    "Если устала — сделай перерыв.",
+    "Ты справляешься лучше, чем думаешь.",
+    "После обеда — время для себя.",
+    "Лепёшка, не забывай про обед.",
+    "Середина дня — это экватор. Ты уже прошла половину.",
+    "Оторвись от экрана. Вдохни. Выдохни.",
+    "Ты уже сделала больше, чем кажется.",
+    "После обеда всё становится чуть лучше.",
+    "Лепёшка, ты справишься. Правда.",
+    "Полдень — время для маленькой паузы.",
+    "Если день идёт не так — у тебя есть вторая половина.",
+    "Сделай перерыв. Ты заслужила.",
+    "Ты молодец. Продолжай в своём темпе.",
+    "После обеда можно всё. Или ничего.",
+    "Лепёшка, не забывай про воду.",
+    "Середина дня — время для маленькой радости.",
+    "Оторвись от экрана. Посмотри в окно.",
+    "Ты уже сделала больше, чем кажется.",
+    "После обеда время замедляется. Не спеши.",
+    "Лепёшка, ты справишься.",
+    "Полдень — время для шоколадки.",
+    "Если устала — отдохни.",
+    "Сделай перерыв. Ты заслужила.",
+    "Ты молодец. Продолжай.",
+    "После обеда всё становится чуть лучше.",
+    "Лепёшка, не забывай про себя.",
+    "Середина дня — время для паузы.",
+    "Оторвись от экрана. Вдохни.",
+    "Ты уже сделала больше, чем кажется.",
+    "После обеда можно позволить себе отдохнуть."
+  ];
+
+  const evening = [
+    "Учебный день позади, лепёшка. Самое время выдохнуть и переключиться на отдых.",
+    "Ты сегодня молодец. Даже если сделала не всё из списка — это абсолютно нормально.",
+    "Самое время для вкусного чая, пледа и любимого сериала, лепёшка.",
+    "Вспомни, что самого хорошего случилось с тобой за сегодня.",
+    "Вечер — время для себя. Ты это заслужила.",
+    withSig("Вечер. Можно ничего не делать. Это тоже план."),
+    withSig("Ты сегодня была молодцом, лепёшка. Даже если не верится."),
+    "Вечер — время для отдыха. Школа подождёт до завтра.",
+    "Лепёшка, вечер — это твоё время. Распоряжайся.",
+    "Сегодня был длинный день. Ты справилась.",
+    "Вечер — время замедлиться. Не спеши.",
+    "Вспомни, что тебя сегодня порадовало. Хотя бы мелочь.",
+    "Лепёшка, ты сегодня сделала достаточно. Отдыхай.",
+    "Вечер — время для любимого сериала или книги.",
+    "Пусть вечер будет тихим и уютным.",
+    "Ты заслужила отдых. Правда.",
+    "Лепёшка, вечер — это не «ещё немного поработать». Это отдых.",
+    "Сегодня было всякое. Но ты справилась.",
+    "Вечер — время для себя. Без чувства вины.",
+    "Вспомни, что сегодня было хорошего. Хотя бы одно.",
+    "Лепёшка, вечер — время для чая и тишины.",
+    "Ты сегодня молодчина. Даже если не верится.",
+    "Вечер — время отпустить день.",
+    "Пусть вечер будет спокойным.",
+    "Лепёшка, ты сегодня хорошо потрудилась. Отдыхай.",
+    "Вечер — время для маленьких радостей.",
+    "Сегодня был день. И ты его прожила.",
+    "Вечер — время для себя. Ты заслужила.",
+    "Вспомни, что тебя сегодня улыбнуло.",
+    "Лепёшка, вечер — это твоё время.",
+    "Ты сегодня справилась. Правда.",
+    "Вечер — время для пледа и чая.",
+    "Пусть вечер будет добрым.",
+    "Лепёшка, ты сегодня молодец. Даже если не всё.",
+    "Вечер — время для отдыха. Без угрызений совести.",
+    "Сегодня был день. И ты в нём была.",
+    "Вечер — время для любимой музыки.",
+    "Вспомни, что сегодня было хорошего. Хотя бы одна мелочь.",
+    "Лепёшка, вечер — время для себя.",
+    "Ты сегодня хорошо поработала. Отдыхай.",
+    "Вечер — время замедлиться.",
+    "Пусть вечер будет тихим.",
+    "Лепёшка, ты заслужила отдых.",
+    "Вечер — время для сериала и пледа.",
+    "Сегодня был день. Ты справилась.",
+    "Вечер — время для себя. Без чувства вины.",
+    "Вспомни, что тебя сегодня порадовало.",
+    "Лепёшка, вечер — твоё время.",
+    "Ты сегодня молодец. Правда.",
+    "Вечер — время для чая и тишины.",
+    "Пусть вечер будет уютным.",
+    "Лепёшка, ты сегодня хорошо потрудилась.",
+    "Вечер — время для маленьких радостей.",
+    "Сегодня был день. И ты его прожила.",
+    "Вечер — время для себя. Ты заслужила.",
+    "Вспомни, что сегодня было хорошего.",
+    "Лепёшка, вечер — время для отдыха.",
+    "Ты сегодня справилась. Правда.",
+    "Вечер — время для пледа и чая.",
+    "Пусть вечер будет добрым.",
+    "Лепёшка, ты сегодня молодец.",
+    "Вечер — время для отдыха. Без угрызений.",
+    "Сегодня был день. И ты в нём была.",
+    "Вечер — время для любимой музыки.",
+    "Вспомни, что сегодня было хорошего. Хотя бы мелочь.",
+    "Лепёшка, вечер — время для себя.",
+    "Ты сегодня хорошо поработала. Отдыхай.",
+    "Вечер — время замедлиться.",
+    "Пусть вечер будет тихим.",
+    "Лепёшка, ты заслужила отдых.",
+    "Вечер — время для сериала и пледа.",
+    "Сегодня был день. Ты справилась.",
+    "Вечер — время для себя. Без чувства вины.",
+    "Вспомни, что тебя сегодня порадовало.",
+    "Лепёшка, вечер — твоё время."
+  ];
+
+  const night = [
+    "Уже поздно, лепёшка. Откладывай телефон и дай себе как следует выспаться.",
+    "Все задачи подождут до завтра. Сейчас твоя главная задача — отдохнуть.",
+    "Спокойной ночи и самых приятных снов ✨",
+    "Ночь. Время тишины. И сна.",
+    withSig("Пора спать. Завтра будет новый день."),
+    withSchool("Даже школа спит. Пора и тебе."),
+    "Лепёшка, ночь — время для сна. Не для скроллинга.",
+    "Завтра будет новый день. А сейчас — спать.",
+    "Ночь — время отпустить всё.",
+    "Пусть сон будет крепким, а утро — добрым.",
+    "Лепёшка, пора спать. Телефон подождёт.",
+    "Все дела подождут до завтра.",
+    "Ночь — время для тишины.",
+    "Спокойной ночи. Ты сегодня хорошо потрудилась.",
+    "Лепёшка, ночь — это время для сна.",
+    "Пусть ночь будет спокойной.",
+    "Завтра будет новый день. И новые силы.",
+    "Ночь — время для отдыха.",
+    "Лепёшка, откладывай телефон. Пора спать.",
+    "Спокойной ночи. Ты заслужила отдых.",
+    "Ночь — время для тишины и сна.",
+    "Пусть сон будет сладким.",
+    "Лепёшка, ночь — время для себя. Но во сне.",
+    "Все задачи подождут до завтра.",
+    "Ночь — время отпустить день.",
+    "Спокойной ночи. До завтра.",
+    "Лепёшка, пора спать. Утро будет добрым.",
+    "Пусть ночь будет тихой.",
+    "Ночь — время для сна. Не для мыслей.",
+    "Завтра будет новый день. А сейчас — отдых.",
+    "Лепёшка, ночь — время для сна.",
+    "Спокойной ночи. Ты молодец.",
+    "Ночь — время для тишины.",
+    "Пусть сон будет крепким.",
+    "Лепёшка, откладывай телефон. Пора.",
+    "Все дела подождут.",
+    "Ночь — время для отдыха.",
+    "Спокойной ночи. До утра.",
+    "Лепёшка, ночь — время для сна.",
+    "Пусть ночь будет спокойной.",
+    "Завтра будет новый день.",
+    "Ночь — время отпустить всё.",
+    "Лепёшка, пора спать.",
+    "Спокойной ночи. Ты заслужила.",
+    "Ночь — время для тишины и сна.",
+    "Пусть сон будет сладким.",
+    "Лепёшка, ночь — время для себя. Во сне.",
+    "Все задачи подождут до завтра.",
+    "Ночь — время отпустить день.",
+    "Спокойной ночи. До завтра.",
+    "Лепёшка, пора спать. Утро будет добрым.",
+    "Пусть ночь будет тихой.",
+    "Ночь — время для сна. Не для мыслей.",
+    "Завтра будет новый день. А сейчас — отдых.",
+    "Лепёшка, ночь — время для сна.",
+    "Спокойной ночи. Ты молодец.",
+    "Ночь — время для тишины.",
+    "Пусть сон будет крепким.",
+    "Лепёшка, откладывай телефон. Пора.",
+    "Все дела подождут.",
+    "Ночь — время для отдыха.",
+    "Спокойной ночи. До утра.",
+    "Лепёшка, ночь — время для сна.",
+    "Пусть ночь будет спокойной.",
+    "Завтра будет новый день.",
+    "Ночь — время отпустить всё.",
+    "Лепёшка, пора спать.",
+    "Спокойной ночи. Ты заслужила.",
+    "Ночь — время для тишины и сна.",
+    "Пусть сон будет сладким.",
+    "Лепёшка, ночь — время для себя. Во сне.",
+    "Все задачи подождут до завтра.",
+    "Ночь — время отпустить день.",
+    "Спокойной ночи. До завтра."
+  ];
+
+  const SYNODIC = 29.530588853;
+  const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+  const PHASES = [
+    { name: 'новолуние', icon: '🌑', fraction: 0.00 },
+    { name: 'растущий серп', icon: '🌒', fraction: 0.125 },
+    { name: 'первая четверть', icon: '🌓', fraction: 0.25 },
+    { name: 'растущая луна', icon: '🌔', fraction: 0.375 },
+    { name: 'полнолуние', icon: '🌕', fraction: 0.50 },
+    { name: 'убывающая луна', icon: '🌖', fraction: 0.625 },
+    { name: 'последняя четверть', icon: '🌗', fraction: 0.75 },
+    { name: 'убывающий серп', icon: '🌘', fraction: 0.875 }
+  ];
+
+  function getMoon() {
+    const daysSince = (Date.now() - KNOWN_NEW_MOON) / 86400000;
+    const age = ((daysSince % SYNODIC) + SYNODIC) % SYNODIC;
+    const fraction = age / SYNODIC;
+    const index = Math.round(fraction * 8) % 8;
+    return { ...PHASES[index], rawFraction: fraction, index };
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function dayDiff(a, b) {
+    const da = new Date(a + 'T00:00:00');
+    const db = new Date(b + 'T00:00:00');
+    return Math.round((db - da) / 86400000);
+  }
+  function monthKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  }
+
+  function getSlot() {
+    const now = new Date();
+    const totalMin = now.getHours() * 60 + now.getMinutes();
+    if (totalMin >= 6 * 60 && totalMin < 10 * 60 + 30) return 'morning';
+    if (totalMin >= 10 * 60 + 30 && totalMin < 18 * 60) return 'day';
+    if (totalMin >= 18 * 60 && totalMin < 22 * 60) return 'evening';
+    return 'night';
+  }
+  function getSlotPhrases(slot) {
+    if (slot === 'morning') return morning;
+    if (slot === 'day') return day;
+    if (slot === 'evening') return evening;
+    return night;
+  }
+
+  const DAILY_LIMIT = 30;
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function ensureDayPool() {
+    const today = todayStr();
+    const slot = getSlot();
+    const key = `${today}_${slot}`;
+    if (store.dayPoolKey !== key || !store.dayPool || store.dayPool.length === 0) {
+      const pool = getSlotPhrases(slot);
+      const shuffled = shuffle(pool);
+      store.dayPool = shuffled.slice(0, DAILY_LIMIT);
+      store.dayPoolKey = key;
+      store.dayPoolDate = today;
+      store.dayPoolSlot = slot;
+      store.dayPoolIndex = 0;
+      store.lastPick = null;
+      saveStore();
+    }
+  }
+
+  function pickFromPool() {
+    ensureDayPool();
+    const pool = store.dayPool;
+    if (!pool || pool.length === 0) return "Загрузка...";
+    let idx = store.dayPoolIndex || 0;
+    if (idx >= pool.length) idx = 0;
+    let phrase = pool[idx];
+    if (phrase === store.lastPick && pool.length > 1) {
+      idx = (idx + 1) % pool.length;
+      phrase = pool[idx];
+    }
+    store.dayPoolIndex = (idx + 1) % pool.length;
+    store.lastPick = phrase;
+    saveStore();
+    return phrase;
+  }
+
+  const MAX_RESTORES = 3;
+  function getRestoresUsed() {
+    const mk = monthKey();
+    return store.restoresUsed[mk] || 0;
+  }
+  function getRestoresLeft() {
+    return Math.max(0, MAX_RESTORES - getRestoresUsed());
+  }
+  function useRestore() {
+    const mk = monthKey();
+    store.restoresUsed[mk] = (store.restoresUsed[mk] || 0) + 1;
+    saveStore();
+    updateRestoresDisplay();
+  }
+  function updateRestoresDisplay() {
+    const el = document.getElementById('restoresLeft');
+    if (el) el.textContent = `· ${getRestoresLeft()} восст.`;
+  }
+  function updateStreakBadge() {
+    const el = document.getElementById('streakNum');
+    if (el) el.textContent = store.streak;
+    updateRestoresDisplay();
+    updateProgress();
+  }
+
+  const REWARD_MILESTONES = [3, 7, 10, 30, 100];
+  function getNextReward() {
+    const s = store.streak;
+    for (const m of REWARD_MILESTONES) {
+      if (s < m) return m;
+    }
+    return null;
+  }
+  function updateProgress() {
+    const textEl = document.getElementById('progressText');
+    const fillEl = document.getElementById('progressFill');
+    if (!textEl || !fillEl) return;
+    const s = store.streak;
+    const next = getNextReward();
+    if (!next) {
+      textEl.textContent = 'Все награды получены 🏆';
+      fillEl.style.width = '100%';
+      return;
+    }
+    const prev = REWARD_MILESTONES.filter(m => m <= s).pop() || 0;
+    const total = next - prev;
+    const done = s - prev;
+    const pct = Math.max(0, Math.min(100, (done / total) * 100));
+    textEl.textContent = `До награды: ${next - s} дн.`;
+    fillEl.style.width = pct + '%';
+  }
+
+  function getRewardName() {
+    return Math.random() < 0.5 ? 'Машка, ты просто лучшая' : 'Лепёшка, ты просто лучшая';
+  }
+
+  function showReward(milestone) {
+    const modal = document.getElementById('modalReward');
+    const nameEl = document.getElementById('rewardName');
+    const streakEl = document.getElementById('rewardStreak');
+    const titleEl = document.getElementById('rewardTitle');
+    const iconEl = document.getElementById('rewardIcon');
+
+    nameEl.textContent = getRewardName();
+    const icons = { 3: '🥉', 7: '🥈', 10: '🥇', 30: '🏆', 100: '👑' };
+    iconEl.textContent = icons[milestone] || '🏆';
+
+    const titles = {
+      3: 'Первая награда',
+      7: 'Неделя подряд',
+      10: 'Десять дней подряд',
+      30: 'Месяц подряд',
+      100: 'Сто дней подряд'
+    };
+    titleEl.textContent = titles[milestone] || 'Награда';
+    streakEl.textContent = `Серия ${milestone} ${pluralDays(milestone)}`;
+
+    modal.classList.add('open');
+
+    setTimeout(() => {
+      const rect = modal.querySelector('.reward-panel').getBoundingClientRect();
+      burstConfettiAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 80);
+    }, 100);
+
+    ding();
+    if (navigator.vibrate) navigator.vibrate([10, 30, 10]);
+  }
+
+  document.getElementById('rewardOk').addEventListener('click', () => {
+    document.getElementById('modalReward').classList.remove('open');
+  });
+
+  function pluralDays(n) {
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'день';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
+    return 'дней';
+  }
+  function pluralLeft(n) {
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'восстановление';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'восстановления';
+    return 'восстановлений';
+  }
+
+  function handleStreakOnOpen() {
+    const today = todayStr();
+    const last = store.lastOpenDate;
+
+    if (!last) {
+      store.streak = 1;
+      store.lastOpenDate = today;
+      store.totalOpens += 1;
+      if (!store.openedDates.includes(today)) store.openedDates.push(today);
+      saveStore();
+      updateStreakBadge();
+      checkAchievements();
+      return { showRestore: false, reward: null };
+    }
+
+    if (last === today) {
+      store.totalOpens += 1;
+      saveStore();
+      updateStreakBadge();
+      checkAchievements();
+      return { showRestore: false, reward: null };
+    }
+
+    const diff = dayDiff(last, today);
+    if (diff === 1) {
+      store.streak += 1;
+      store.lastOpenDate = today;
+      store.totalOpens += 1;
+      if (!store.openedDates.includes(today)) store.openedDates.push(today);
+      if (store.streak > store.bestStreak) store.bestStreak = store.streak;
+      saveStore();
+      updateStreakBadge();
+      checkAchievements();
+
+      let reward = null;
+      if (REWARD_MILESTONES.includes(store.streak)) {
+        const key = `streak_${store.streak}`;
+        if (!store.rewardsShown.includes(key)) {
+          store.rewardsShown.push(key);
+          saveStore();
+          reward = store.streak;
+        }
+      }
+      return { showRestore: false, reward };
+    }
+
+    return { showRestore: true, missed: diff - 1, prevStreak: store.streak };
+  }
+
+  function applyRestore() {
+    const today = todayStr();
+    store.lastOpenDate = today;
+    store.totalOpens += 1;
+    if (!store.openedDates.includes(today)) store.openedDates.push(today);
+    if (store.streak > store.bestStreak) store.bestStreak = store.streak;
+    useRestore();
+    saveStore();
+    updateStreakBadge();
+    checkAchievements();
+  }
+
+  function applyNoRestore() {
+    const today = todayStr();
+    store.streak = 1;
+    store.lastOpenDate = today;
+    store.totalOpens += 1;
+    if (!store.openedDates.includes(today)) store.openedDates.push(today);
+    saveStore();
+    updateStreakBadge();
+    checkAchievements();
+  }
+
+  const ACHIEVEMENTS = [
+    { id: 'streak3', icon: '🔥', name: 'Серия 3', desc: '3 дня подряд', check: () => store.streak >= 3 },
+    { id: 'streak7', icon: '🔥', name: 'Серия 7', desc: '7 дней подряд', check: () => store.streak >= 7 },
+    { id: 'streak10', icon: '🔥', name: 'Машка-лепёшка: серия 10', desc: '10 дней подряд', check: () => store.streak >= 10 },
+    { id: 'streak30', icon: '🔥', name: 'Серия 30', desc: '30 дней подряд', check: () => store.streak >= 30 },
+    { id: 'streak100', icon: '🔥', name: 'Машка-лепёшка: серия 100', desc: '100 дней подряд', check: () => store.streak >= 100 },
+    { id: 'opens10', icon: '👆', name: '10 открытий', desc: 'Открыла 10 раз', check: () => store.totalOpens >= 10 },
+    { id: 'opens50', icon: '👆', name: '50 открытий', desc: 'Открыла 50 раз', check: () => store.totalOpens >= 50 },
+    { id: 'opens100', icon: '👆', name: '100 открытий', desc: 'Открыла 100 раз', check: () => store.totalOpens >= 100 },
+    { id: 'opens500', icon: '👆', name: '500 открытий', desc: 'Открыла 500 раз', check: () => store.totalOpens >= 500 },
+    { id: 'fullmoon', icon: '🌕', name: 'Полнолуние', desc: 'Открыла в полнолуние', check: () => getMoon().name === 'полнолуние' },
+    { id: 'fav', icon: '❤️', name: 'Избранное', desc: 'Добавила в избранное', check: () => Object.keys(store.favorites || {}).length > 0 }
+  ];
+
+  function checkAchievements() {
+    const done = new Set(store.achievements || []);
+    for (const a of ACHIEVEMENTS) {
+      if (a.check() && !done.has(a.id)) done.add(a.id);
+    }
+    store.achievements = [...done];
+    saveStore();
+  }
+
+  function renderAchievements() {
+    const grid = document.getElementById('achGrid');
+    if (!grid) return;
+    const done = new Set(store.achievements || []);
+    grid.innerHTML = ACHIEVEMENTS.map(a => `
+      <div class="ach ${done.has(a.id) ? 'done' : ''}">
+        <div class="ach-icon">${a.icon}</div>
+        <div>
+          <div class="ach-name">${a.name}</div>
+          <div class="ach-desc">${a.desc}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  let currentPhrase = null;
+  function updateFavBtn() {
+    const btn = document.getElementById('favBtn');
+    if (!btn) return;
+    const today = todayStr();
+    const favs = store.favorites[today] || [];
+    const isFav = currentPhrase && favs.includes(currentPhrase);
+    btn.classList.toggle('active', !!isFav);
+    btn.textContent = isFav ? '❤️' : '🤍';
+  }
+  function toggleFav() {
+    if (!currentPhrase) return;
+    const today = todayStr();
+    if (!store.favorites[today]) store.favorites[today] = [];
+    const arr = store.favorites[today];
+    const idx = arr.indexOf(currentPhrase);
+    if (idx === -1) arr.push(currentPhrase);
+    else arr.splice(idx, 1);
+    saveStore();
+    updateFavBtn();
+    checkAchievements();
+  }
+
+  let calYear, calMonth;
+  function renderCalendar() {
+    const grid = document.getElementById('calGrid');
+    const monthEl = document.getElementById('calMonth');
+    const favEl = document.getElementById('calFav');
+    if (!grid) return;
+    const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    monthEl.textContent = `${monthNames[calMonth]} ${calYear}`;
+
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const startOffset = (firstDay + 6) % 7;
+    const today = todayStr();
+    const opened = new Set(store.openedDates || []);
+
+    let html = '';
+    ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(d => html += `<div class="cal-dow">${d}</div>`);
+    for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty"></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isOpened = opened.has(dateStr);
+      const isToday = dateStr === today;
+      html += `<div class="cal-day ${isOpened ? 'opened' : ''} ${isToday ? 'today' : ''}" data-date="${dateStr}">${d}</div>`;
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll('.cal-day[data-date]').forEach(el => {
+      el.addEventListener('click', () => {
+        const date = el.dataset.date;
+        const favs = store.favorites[date] || [];
+        if (favs.length === 0) favEl.innerHTML = `<div class="cal-fav-title">${date}</div><div class="cal-fav-item">В этот день ничего не добавлено в избранное.</div>`;
+        else favEl.innerHTML = `<div class="cal-fav-title">${date}</div>` + favs.map(f => `<div class="cal-fav-item">${f}</div>`).join('');
+      });
+    });
+  }
+
+  let audioCtx = null;
+  function ding() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(880, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+      o.connect(g).connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + 0.3);
+    } catch (e) {}
+  }
+
+  const contentEl = document.getElementById('content');
+  const moonIconEl = document.getElementById('moonIcon');
+  const moonInfoEl = document.getElementById('moonInfo');
+  const againBtn = document.getElementById('againBtn');
+
+  function render() {
+    contentEl.style.animation = 'none';
+    void contentEl.offsetWidth;
+    contentEl.style.animation = '';
+    const phrase = pickFromPool();
+    currentPhrase = phrase;
+    contentEl.textContent = phrase;
+    const moon = getMoon();
+    moonIconEl.textContent = moon.icon;
+    moonInfoEl.textContent = moon.name;
+    updateFavBtn();
+  }
+
+  const restoreModal = document.getElementById('modalRestore');
+  const restoreText = document.getElementById('restoreText');
+  const restoreYes = document.getElementById('restoreYes');
+  const restoreNo = document.getElementById('restoreNo');
+
+  function startApp() {
+    const result = handleStreakOnOpen();
+    if (result.showRestore) {
+      const missed = result.missed, prev = result.prevStreak, left = getRestoresLeft();
+      if (left > 0) {
+        restoreText.textContent = `Ты пропустила ${missed} ${pluralDays(missed)}. Серия была ${prev} ${pluralDays(prev)}. Восстановить? Осталось ${left} ${pluralLeft(left)} в этом месяце.`;
+        restoreModal.classList.add('open');
+        restoreYes.disabled = false;
+        restoreYes.textContent = 'Восстановить';
+      } else {
+        restoreText.textContent = `Ты пропустила ${missed} ${pluralDays(missed)}. Восстановления в этом месяце закончились. Серия начнётся заново.`;
+        restoreModal.classList.add('open');
+        restoreYes.disabled = true;
+        restoreYes.textContent = 'Недоступно';
+      }
+    } else {
+      render();
+      updateRestoresDisplay();
+      if (result.reward) setTimeout(() => showReward(result.reward), 600);
+    }
+  }
+
+  restoreYes.addEventListener('click', () => { applyRestore(); restoreModal.classList.remove('open'); render(); updateProgress(); });
+  restoreNo.addEventListener('click', () => { applyNoRestore(); restoreModal.classList.remove('open'); render(); updateProgress(); });
+
+  let busy = false;
+  const COOLDOWN_MS = 600;
+  againBtn.addEventListener('click', () => {
+    if (busy) return;
+    busy = true;
+    againBtn.disabled = true;
+    render();
+    ding();
+    burstConfetti(againBtn);
+    if (navigator.vibrate) navigator.vibrate(8);
+    setTimeout(() => { busy = false; againBtn.disabled = false; }, COOLDOWN_MS);
+  });
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const name = tab.dataset.tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+      if (name === 'ach') { renderAchievements(); document.getElementById('modalAch').classList.add('open'); }
+      else if (name === 'cal') {
+        const now = new Date();
+        calYear = now.getFullYear(); calMonth = now.getMonth();
+        renderCalendar();
+        document.getElementById('modalCal').classList.add('open');
+      }
+    });
+  });
+
+  document.querySelectorAll('.modal-close').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.close).classList.remove('open');
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'main'));
+    });
+  });
+
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', e => {
+      if (e.target === m) {
+        m.classList.remove('open');
+        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'main'));
+      }
+    });
+  });
+
+  document.getElementById('favBtn').addEventListener('click', toggleFav);
+
+  /* ===== ОПТИМИЗИРОВАННАЯ ГРАФИКА: ОДИН RAF-ЦИКЛ ===== */
+  const DPR = window.devicePixelRatio || 1;
+
+  const starsCanvas = document.getElementById('stars');
+  const sctx = starsCanvas.getContext('2d');
+  const snowCanvas = document.getElementById('snow');
+  const ctx = snowCanvas.getContext('2d');
+  const cometsCanvas = document.getElementById('comets');
+  const cctx2 = cometsCanvas.getContext('2d');
+  const confettiCanvas = document.getElementById('confetti');
+  const cctx = confettiCanvas.getContext('2d');
+
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+
+  let stars = [], nebulas = [];
+  let flakes = [], comets = [], confetti = [];
+  let pointer = { x: -999, y: -999, active: false };
+  let starPointer = { nx: 0, ny: 0 };
+
+  const moonCache = document.createElement('canvas');
+  const moonCacheCtx = moonCache.getContext('2d');
+  let moonCacheKey = '';
+  let moonCacheR = 0;
+
+  const treeWrapEl = document.getElementById('treeWrap');
+  const treeShadowEl = document.getElementById('treeShadow');
+
+  function setupCanvas(canvas, c) {
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  function resizeAll() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    setupCanvas(starsCanvas, sctx);
+    setupCanvas(snowCanvas, ctx);
+    setupCanvas(cometsCanvas, cctx2);
+    setupCanvas(confettiCanvas, cctx);
+    initStars();
+    initNebulas();
+    initFlakes();
+    moonCacheKey = '';
+  }
+
+  function initStars() {
+    const count = Math.min(160, Math.floor((W * H) / 7000));
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H * 0.75,
+      r: Math.random() * 1.3 + 0.3,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.02 + 0.008,
+      baseAlpha: Math.random() * 0.55 + 0.3,
+      depth: Math.random() * 0.6 + 0.4
+    }));
+  }
+
+  function initNebulas() {
+    nebulas = [
+      { x: W * 0.2, y: H * 0.3, r: 320, color: '120,80,255', vx: 0.05, vy: 0.02, alpha: 0.10 },
+      { x: W * 0.8, y: H * 0.6, r: 380, color: '80,140,255', vx: -0.04, vy: 0.03, alpha: 0.08 },
+      { x: W * 0.5, y: H * 0.8, r: 300, color: '255,90,120', vx: 0.03, vy: -0.02, alpha: 0.07 }
+    ];
+  }
+
+  function initFlakes() {
+    const count = Math.min(60, Math.floor(W / 16));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2.2 + 0.6,
+      speedY: Math.random() * 0.6 + 0.3,
+      speedX: Math.random() * 0.4 - 0.2,
+      drift: Math.random() * Math.PI * 2,
+      alpha: Math.random() * 0.5 + 0.3,
+      vx: 0, vy: 0
+    }));
+  }
+
+  function renderMoonCache(r, moon) {
+    const size = Math.ceil(r * 5);
+    moonCache.width = size * DPR;
+    moonCache.height = size * DPR;
+    moonCacheCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const c = moonCacheCtx;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    const halo = c.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.2);
+    const haloAlpha = moon.name === 'полнолуние' ? 0.45 : 0.25;
+    halo.addColorStop(0, `rgba(255,250,220,${haloAlpha})`);
+    halo.addColorStop(1, 'rgba(255,250,220,0)');
+    c.fillStyle = halo;
+    c.beginPath(); c.arc(cx, cy, r * 2.2, 0, Math.PI * 2); c.fill();
+
+    const moonGrad = c.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+    moonGrad.addColorStop(0, '#fffbe8');
+    moonGrad.addColorStop(0.6, '#e8e2c8');
+    moonGrad.addColorStop(1, '#b8b39a');
+    c.fillStyle = moonGrad;
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+
+    const shadowOffset = Math.cos(moon.rawFraction * Math.PI * 2) * r * 2;
+    c.save();
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
+    c.fillStyle = 'rgba(10,10,20,0.92)';
+    c.beginPath(); c.arc(cx + shadowOffset, cy, r, 0, Math.PI * 2); c.fill();
+    c.restore();
+
+    c.fillStyle = 'rgba(150,140,110,0.30)';
+    c.beginPath(); c.arc(cx - r * 0.25, cy - r * 0.25, r * 0.10, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx + r * 0.20, cy + r * 0.15, r * 0.14, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx - r * 0.10, cy + r * 0.35, r * 0.08, 0, Math.PI * 2); c.fill();
+
+    moonCacheKey = `${moon.index}_${Math.round(moon.rawFraction * 100)}_${Math.round(r)}`;
+    moonCacheR = r;
+  }
+
+  let lastMoon = getMoon();
+  let moonCheckTimer = 0;
+
+  function drawStarsFrame() {
+    sctx.clearRect(0, 0, W, H);
+
+    for (const n of nebulas) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < -n.r) n.x = W + n.r;
+      if (n.x > W + n.r) n.x = -n.r;
+      if (n.y < -n.r) n.y = H + n.r;
+      if (n.y > H + n.r) n.y = -n.r;
+      const g = sctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+      g.addColorStop(0, `rgba(${n.color},${n.alpha})`);
+      g.addColorStop(1, `rgba(${n.color},0)`);
+      sctx.fillStyle = g;
+      sctx.beginPath(); sctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); sctx.fill();
+    }
+
+    for (const s of stars) {
+      s.phase += s.speed;
+      const twinkle = 0.5 + 0.5 * Math.sin(s.phase);
+      const alpha = s.baseAlpha * (0.4 + 0.6 * twinkle);
+      const px = s.x + starPointer.nx * 14 * s.depth;
+      const py = s.y + starPointer.ny * 14 * s.depth;
+      sctx.beginPath(); sctx.arc(px, py, s.r, 0, Math.PI * 2);
+      sctx.fillStyle = `rgba(255,255,255,${alpha})`; sctx.fill();
+      if (s.r > 1.2) {
+        sctx.beginPath(); sctx.arc(px, py, s.r * 3, 0, Math.PI * 2);
+        sctx.fillStyle = `rgba(180,200,255,${alpha * 0.15})`; sctx.fill();
+      }
+    }
+
+    const moonR = Math.min(W, H) * 0.085;
+    const moonX = W - moonR * 1.9 + starPointer.nx * 18;
+    const moonY = moonR * 2.3 + 154 + starPointer.ny * 18;
+
+    const key = `${lastMoon.index}_${Math.round(lastMoon.rawFraction * 100)}_${Math.round(moonR)}`;
+    if (key !== moonCacheKey || moonCacheR !== moonR) {
+      renderMoonCache(moonR, lastMoon);
+    }
+    const size = moonCache.width / DPR;
+    sctx.drawImage(moonCache, moonX - size / 2, moonY - size / 2, size, size);
+  }
+
+  function drawSnowFrame() {
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      if (pointer.active) {
+        const dx = f.x - pointer.x, dy = f.y - pointer.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 8100 && distSq > 0.01) {
+          const dist = Math.sqrt(distSq);
+          const force = (90 - dist) / 90 * 0.9;
+          f.vx += (dx / dist) * force;
+          f.vy += (dy / dist) * force;
+        }
+      }
+      f.vx *= 0.92; f.vy *= 0.92;
+      f.y += f.speedY + f.vy;
+      f.drift += 0.01;
+      f.x += f.speedX + Math.sin(f.drift) * 0.3 + f.vx;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; f.vx = f.vy = 0; }
+      if (f.x > W + 5) f.x = -5;
+      if (f.x < -5) f.x = W + 5;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${f.alpha})`; ctx.fill();
+    }
+  }
+
+  function drawCometsFrame() {
+    cctx2.clearRect(0, 0, W, H);
+    for (const c of comets) {
+      c.x += c.vx; c.y += c.vy; c.life -= 0.008;
+      const tailX = c.x - c.vx * (c.length / 8);
+      const tailY = c.y - c.vy * (c.length / 8);
+      const grad = cctx2.createLinearGradient(c.x, c.y, tailX, tailY);
+      grad.addColorStop(0, `rgba(255,255,255,${Math.max(0, c.life)})`);
+      grad.addColorStop(0.3, `rgba(200,220,255,${Math.max(0, c.life * 0.6)})`);
+      grad.addColorStop(1, 'rgba(200,220,255,0)');
+      cctx2.strokeStyle = grad; cctx2.lineWidth = 2; cctx2.lineCap = 'round';
+      cctx2.beginPath(); cctx2.moveTo(c.x, c.y); cctx2.lineTo(tailX, tailY); cctx2.stroke();
+      cctx2.beginPath(); cctx2.arc(c.x, c.y, 2, 0, Math.PI * 2);
+      cctx2.fillStyle = `rgba(255,255,255,${Math.max(0, c.life)})`; cctx2.fill();
+    }
+    if (comets.length) {
+      comets = comets.filter(c => c.life > 0 && c.x > -200 && c.y < H + 200);
+    }
+  }
+
+  function drawConfettiFrame() {
+    if (confetti.length === 0) return;
+    cctx.clearRect(0, 0, W, H);
+    confetti = confetti.filter(p => p.life > 0);
+    for (const p of confetti) {
+      p.vy += 0.25; p.vx *= 0.98; p.x += p.vx; p.y += p.vy;
+      p.rot += p.vr; p.life -= 0.012;
+      cctx.save(); cctx.translate(p.x, p.y); cctx.rotate(p.rot);
+      cctx.globalAlpha = Math.max(0, p.life);
+      cctx.fillStyle = p.color;
+      cctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 1.6);
+      cctx.restore();
+    }
+  }
+
+  let rafId = null;
+  let lastTime = 0;
+  function loop(ts) {
+    if (!lastTime) lastTime = ts;
+    const dt = ts - lastTime;
+    lastTime = ts;
+
+    drawStarsFrame();
+    drawSnowFrame();
+    drawCometsFrame();
+    drawConfettiFrame();
+
+    moonCheckTimer += dt;
+    if (moonCheckTimer > 60000) {
+      moonCheckTimer = 0;
+      lastMoon = getMoon();
+    }
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    } else {
+      if (!rafId) { lastTime = 0; rafId = requestAnimationFrame(loop); }
+    }
+  });
+
+  function spawnComet() {
+    const startX = Math.random() * W * 0.8 + W * 0.1;
+    const startY = Math.random() * H * 0.4;
+    const angle = Math.PI * 0.75 + (Math.random() - 0.5) * 0.3;
+    const speed = Math.random() * 4 + 6;
+    const length = Math.random() * 80 + 120;
+    comets.push({ x: startX, y: startY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, length, life: 1 });
+  }
+  function scheduleComet() {
+    const delay = Math.random() * 7000 + 8000;
+    setTimeout(() => { spawnComet(); scheduleComet(); }, delay);
+  }
+
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+  rafId = requestAnimationFrame(loop);
+  scheduleComet();
+
+  function updateCountdown() {
+    const now = new Date();
+    const nextNewYear = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+    const diff = nextNewYear - now;
+    if (diff <= 0) {
+      document.getElementById('cdDays').textContent = '0';
+      document.getElementById('cdHours').textContent = '00';
+      document.getElementById('cdMins').textContent = '00';
+      document.getElementById('cdSecs').textContent = '00';
+      return;
+    }
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    document.getElementById('cdDays').textContent = days;
+    document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+    document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+  }
+  updateCountdown(); setInterval(updateCountdown, 1000);
+
+  const CONFETTI_COLORS = ['#ff5a5a','#ffd24a','#4aff7a','#4ab8ff','#b04aff','#ffffff'];
+  function burstConfetti(el) {
+    if (confetti.length > 200) return;
+    const rect = el.getBoundingClientRect();
+    burstConfettiAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 36);
+  }
+  function burstConfettiAt(cx, cy, count) {
+    if (confetti.length > 400) return;
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 8 + 3;
+      confetti.push({
+        x: cx, y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3,
+        size: Math.random() * 5 + 2,
+        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        life: 1,
+        rot: Math.random() * Math.PI * 2,
+        vr: Math.random() * 0.3 - 0.15
+      });
+    }
+  }
+
+  const bgEl = document.getElementById('bg');
+  const garlandEl = document.getElementById('garland');
+  const glowEl = document.getElementById('glow');
+
+  function setPointer(x, y) {
+    pointer.x = x; pointer.y = y; pointer.active = true;
+    glowEl.style.left = x + 'px'; glowEl.style.top = y + 'px';
+    glowEl.style.opacity = '1';
+    const nx = (x / W - 0.5) * 2;
+    const ny = (y / H - 0.5) * 2;
+    bgEl.style.transform = `translate3d(${nx * -10}px, ${ny * -10}px, 0)`;
+    garlandEl.style.transform = `translate3d(${nx * 6}px, 0, 0)`;
+    starPointer.nx = nx; starPointer.ny = ny;
+
+    // Синхрон с луной: те же 18px по X и 18px по Y
+    if (treeWrapEl) {
+      treeWrapEl.style.transform = `translate3d(calc(-50% + ${nx * -18}px), ${ny * -18}px, 0)`;
+    }
+    if (treeShadowEl) {
+      treeShadowEl.style.transform = `translate3d(calc(-50% + ${nx * -18}px), 0, 0)`;
+    }
+  }
+  window.addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
+  window.addEventListener('mouseleave', () => { pointer.active = false; glowEl.style.opacity = '0'; });
+  window.addEventListener('touchmove', e => { const t = e.touches[0]; setPointer(t.clientX, t.clientY); }, { passive: true });
+  window.addEventListener('touchstart', e => { const t = e.touches[0]; setPointer(t.clientX, t.clientY); }, { passive: true });
+  window.addEventListener('touchend', () => { pointer.active = false; glowEl.style.opacity = '0'; });
+  window.addEventListener('deviceorientation', e => {
+    if (e.gamma == null) return;
+    const nx = Math.max(-1, Math.min(1, e.gamma / 30));
+    const ny = Math.max(-1, Math.min(1, e.beta / 30));
+    bgEl.style.transform = `translate3d(${nx * -10}px, ${ny * -10}px, 0)`;
+    garlandEl.style.transform = `translate3d(${nx * 6}px, 0, 0)`;
+    starPointer.nx = nx; starPointer.ny = ny;
+    if (treeWrapEl) {
+      treeWrapEl.style.transform = `translate3d(calc(-50% + ${nx * -18}px), ${ny * -18}px, 0)`;
+    }
+    if (treeShadowEl) {
+      treeShadowEl.style.transform = `translate3d(calc(-50% + ${nx * -18}px), 0, 0)`;
+    }
+  });
+
+  loadStore(() => { startApp(); });
+});
+</script>
+</body>
+</html>
